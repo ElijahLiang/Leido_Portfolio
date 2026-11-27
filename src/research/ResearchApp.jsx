@@ -44,7 +44,7 @@ export default function ResearchApp() {
   const item=researchCases.find(researchCase=>researchCase.id===slug);
   const [menuOpen,setMenuOpen]=useState(false);
   const close=useRef(()=>setMenuOpen(false)).current;
-  useEffect(()=>{document.documentElement.dataset.world='museum';},[]);
+  useEffect(()=>{document.documentElement.dataset.world='space';},[]);
   useEffect(()=>{document.title=item?`${item.title} — AI 叙事研究子案例 · Leido`:'AI 叙事玩法研究 — Leido';},[item]);
   useEffect(()=>{
     if (!item && window.location.hash) {

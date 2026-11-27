@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { zones as chapters } from '../game/world';
+import { contact, museumProject, projects } from '../projects';
+
+// every page the world leads to, in island order
+const pages = [...projects, museumProject];
 
 export function Menu({ close, navigate }) {
   const dialogRef = useRef(null);
@@ -22,13 +25,13 @@ export function Menu({ close, navigate }) {
   }, [close]);
   return <div className="menu-overlay" id="site-menu" role="dialog" aria-modal="true" aria-label="网站导航" ref={dialogRef}>
     <div className="menu-header"><a className="wordmark" href="/">Leido.</a><button onClick={close} className="menu-toggle">合上 ×</button></div>
-    <nav>{chapters.map((chapter, i) => <a key={chapter.id} href={`/#${chapter.id}`} style={{ '--order': i }} onClick={() => navigate()}><small>{chapter.chapter}.</small><span>{chapter.label}</span><b>↗</b></a>)}<a href="/games" style={{ '--order': 4 }}><small>V.</small><span>完整游戏作品集</span><b>↗</b></a></nav>
-    <a className="menu-research" href="/ai-agent-game.html">AI 叙事玩法研究 · 四个子案例 ↗</a><a className="menu-email" href="mailto:erioleiono@gmail.com">erioleiono@gmail.com ↗</a>
+    <nav><a href="/" style={{ '--order': 0 }} onClick={() => navigate()}><small>⌂</small><span>回到岛群</span><b>↗</b></a>{pages.map((page, i) => <a key={page.link} href={page.link} style={{ '--order': i + 1 }}><small>{page.number}.</small><span>{page.title}</span><b>↗</b></a>)}</nav>
+    <a className="menu-email" href={`mailto:${contact.email}`}>{contact.email} ↗</a>
   </div>;
 }
 
 
 export function Header({ onMenu }) {
-  return <header className="site-header"><a className="wordmark" href="/" aria-label="Leido 首页">Leido.</a><nav className="desktop-nav" aria-label="主导航">{chapters.slice(1).map(chapter => <a key={chapter.id} href={`/#${chapter.id}`}>{chapter.label} <span>↗</span></a>)}<a href="/ai-agent-game.html">研究项目 <span>↗</span></a><a href="/games">完整作品集 <span>↗</span></a></nav><button className="menu-toggle" onClick={onMenu} aria-haspopup="dialog" aria-controls="site-menu">目录 +</button></header>;
+  return <header className="site-header"><a className="wordmark" href="/" aria-label="Leido 首页">Leido.</a><nav className="desktop-nav" aria-label="主导航"><a href="/">回到岛群 <span>↗</span></a>{pages.filter(page => page.link !== "/ai-agent-game.html").slice(0, 4).map(page => <a key={page.link} href={page.link}>{page.title} <span>↗</span></a>)}</nav><button className="menu-toggle" onClick={onMenu} aria-haspopup="dialog" aria-controls="site-menu">目录 +</button></header>;
 }
 

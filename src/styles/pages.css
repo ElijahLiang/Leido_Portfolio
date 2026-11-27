@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Project pages — loose leaves of the same picture book.
+   Project pages — detail leaves of the island world.
    Shared paper, ink, type and frames for the standalone case pages. Each page
    picks its palette with <html data-page="…">; its own <style> handles layout.
    ========================================================================== */
@@ -9,37 +9,39 @@
 @import '@fontsource/instrument-serif/latin-400-italic.css';
 
 :root {
-  --paper: #f5ecd7;
-  --card: #fbf5e8;
-  --cream: #fbf5e8;
-  --ink: #3d2f2b;
-  --text: #3d2f2b;
-  --muted: #7a6558;
-  --accent: #cf6e52;
-  --accent-2: #e8bb5e;
-  --honey: #e8bb5e;
-  --leaf: #8fb07e;
+  /* The same night sky the islands float in: every page is a leaf of the world, not of a paper book. */
+  --paper: #0d0f22;
+  --card: #1e1a2e;
+  --cream: #fff6d6;
+  --ink: #6b5a7a;
+  --text: #f7ecc4;
+  --muted: #b5b3e0;
+  --accent: #ffe08a;
+  --accent-2: #e2588f;
+  --honey: #ffe08a;
+  --leaf: #8cc35a;
   --line: color-mix(in srgb, var(--text) 22%, transparent);
-  --shadow: color-mix(in srgb, var(--accent) 26%, transparent);
+  --shadow: #05060f;
   --body: 'LXGW WenKai Screen', 'Kaiti SC', 'STKaiti', 'PingFang SC', 'Microsoft YaHei', serif;
   --serif: 'Instrument Serif', 'LXGW WenKai Screen', 'Songti SC', Georgia, serif;
   --sans: var(--body);
   --script: var(--serif);
   --ease: cubic-bezier(.16, 1, .3, 1);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .18 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  color-scheme: light;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Cg fill='%23fff6d6'%3E%3Crect x='22' y='31' width='2' height='2'/%3E%3Crect x='171' y='58' width='2' height='2' opacity='.7'/%3E%3Crect x='96' y='142' width='2' height='2' opacity='.5'/%3E%3Crect x='208' y='197' width='2' height='2'/%3E%3C/g%3E%3Crect x='131' y='17' width='2' height='2' fill='%239a98ec'/%3E%3Crect x='49' y='188' width='2' height='2' fill='%237fd0cc' opacity='.8'/%3E%3Crect x='226' y='112' width='2' height='2' fill='%23ffe08a' opacity='.8'/%3E%3C/svg%3E");
+  color-scheme: dark;
 }
 
-/* 天空岛 — dusk-pink paper and lilac ink */
-:root[data-page="sky-studio"] { --paper: #f3e4e6; --card: #fcf6f6; --muted: #7b6578; --accent: #8a5f9e; --accent-2: #e8a96a; }
-/* 丢失的光明 — a dusk-and-lantern night page */
-:root[data-page="lost-light"] { --paper: #2b3454; --card: #36406a; --text: #f5ecd7; --muted: #bfc2da; --accent: #e8bb5e; --accent-2: #cf6e52; --shadow: #1c2238; color-scheme: dark; }
-/* 上岸 — sand paper and sea ink */
-:root[data-page="tide-echo"] { --paper: #f3e7cf; --card: #fbf5e8; --accent: #3f7d8a; --accent-2: #e8a96a; }
-/* 智械驯服专家 — lilac staff paper */
-:root[data-page="rhythm"] { --paper: #ece4f0; --card: #fbf7fb; --muted: #74627e; --accent: #8a63b8; --accent-2: #e8bb5e; }
-/* 鸿山博物馆 — museum sage with a cinnabar seal */
-:root[data-page="museum"] { --paper: #e3e6d1; --card: #f7f6ec; --text: #2f3a2e; --muted: #5d6b5a; --accent: #a8432f; }
+/* Each page takes the colours of its island. */
+/* 天空岛 — dusk lilac and blossom */
+:root[data-page="sky-studio"] { --paper: #17132f; --card: #26204a; --muted: #b9b4e6; --accent: #f59ab4; --accent-2: #ffe08a; }
+/* 丢失的光明 — flagstones by firelight */
+:root[data-page="lost-light"] { --paper: #17121f; --card: #2a2030; --muted: #cbb9a8; --accent: #f8c06a; --accent-2: #ee8a4a; }
+/* 上岸 — night water */
+:root[data-page="tide-echo"] { --paper: #0b1a2a; --card: #143a52; --muted: #a9c7cf; --accent: #7fd0cc; --accent-2: #f7ecc4; }
+/* 智械驯服专家 — plate and neon */
+:root[data-page="rhythm"] { --paper: #121029; --card: #221f4a; --accent: #2ee6d6; --accent-2: #e2588f; }
+/* 鸿山博物馆 — lawn and marble */
+:root[data-page="museum"] { --paper: #0f1a19; --card: #1e3d33; --muted: #a9c1a6; --accent: #c9e37a; --accent-2: #c9523a; }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--paper); }
@@ -225,3 +227,14 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .staff { overflow: visible; }
+
+/* ---------- one interface with the island world ----------
+   The world draws its interface in flat colours with hard, square edges and motion in a few steps.
+   The detail pages follow: no rounded corners, no soft shadows, links and buttons that step. */
+*, *::before, *::after { border-radius: 0 !important; }
+.global-nav { border-bottom: 2px solid var(--ink); box-shadow: 0 4px 0 var(--shadow); }
+.global-nav a { transition: translate .12s steps(3, end), color .12s steps(3, end); }
+.global-nav a:hover, .global-nav a:focus-visible { translate: 0 -2px; color: var(--accent); }
+.global-nav a:first-child::after { content: ' ⌂'; color: var(--accent); }
+img, video, iframe { image-rendering: auto; }
+::selection { background: var(--accent); color: var(--paper); }

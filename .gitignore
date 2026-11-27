@@ -6,3 +6,6 @@ index_backup.html
 # Wrangler / Cloudflare
 .wrangler
 .dev.vars
+
+# Ink Studio CLI renders and baselines
+studio

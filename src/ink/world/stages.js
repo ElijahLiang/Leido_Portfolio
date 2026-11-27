@@ -1,12 +1,12 @@
-import { caseUrl, researchCases } from '../research/data';
+import { caseUrl, researchCases } from '../../research/data';
 
-// Briefing data for each story stall, keyed by project number. Copy is taken from
-// the project pages; `thumb` feeds the stall windows, `src` the briefing viewer.
+// What the props on each island hold, keyed by project number: the design write-up (hook, info, moves)
+// and the demo reel (media). Copy is taken from the project pages; `thumb` feeds the reel strip.
 const shot = (game, name, caption) => ({ type: 'image', thumb: `/games/thumbs/${game}-${name}-s.webp`, src: `/games/thumbs/${game}-${name}-m.webp`, caption });
 
 export const stages = {
   '01': {
-    english: 'SKY STUDIO',
+    english: 'ECHOES OF MEMORY',
     color: '#d6a2c4',
     hook: '外婆常唱的摇篮曲散在了风里，她只还哼得出一句。你是一束小小的光：在漂浮的天空岛之间跳跃、撑伞滑翔，收集乐句，在「织歌机」上编一首自己的歌。没有音乐就没有风——歌越完整，风越高，直到把你送回她的门廊。',
     info: [['类型', '音乐创作 × 叙事探索'], ['引擎', 'Unity 6 · URP'], ['进度', '两章可玩 · 毕业设计原型'], ['主张', '以创作为回忆，没有唯一正确的编法']],
@@ -29,8 +29,7 @@ export const stages = {
       shot('sky-studio', 'to-pavilion', '乘着自己写的旋律飞向月亭'),
       shot('sky-studio', 'dance', '两个人在月亭里跳起华尔兹'),
     ],
-    minigame: 'wind',
-    play: '乘风',
+    links: [{ label: '在 itch.io 下载 · Windows', href: 'https://leido.itch.io/echoes-of-memory' }],
   },
   '02': {
     english: 'LOST LIGHT',
@@ -54,8 +53,6 @@ export const stages = {
       shot('lost-light', 'terraces', '后山三层阶地与朝圣客舍'),
       shot('lost-light', 'smithy', '铁匠铺前的石板广场'),
     ],
-    minigame: 'fire',
-    play: '荒地辨火',
   },
   '03': {
     english: 'TIDE ECHO',
@@ -81,8 +78,6 @@ export const stages = {
       shot('tide-echo', 'underwater-reef', '光柱、鱼群与珊瑚礁'),
       shot('tide-echo', 'reef-close', '海底的珊瑚、鱼与海龟'),
     ],
-    minigame: 'reel',
-    play: '收一条鱼',
   },
   '04': {
     english: 'RHYTHM × COMBAT',
@@ -99,8 +94,6 @@ export const stages = {
       { type: 'embed', thumb: '/video-covers/rhythm-game-cover.svg', src: 'https://player.bilibili.com/player.html?isOutside=true&aid=116757796756807&bvid=BV1p6jg6CEAp&cid=39153698760&p=1&autoplay=0', caption: '游戏 Demo 演示 · 视频托管于 Bilibili' },
     ],
     links: [{ label: 'B 站观看演示', href: 'https://www.bilibili.com/video/BV1p6jg6CEAp/' }],
-    minigame: 'tune',
-    play: '调律智械',
   },
   '05': {
     english: 'AI NARRATIVE RESEARCH',
