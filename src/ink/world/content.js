@@ -2,13 +2,14 @@
 // Every project is two things: a design write-up (the book on the lectern) and a demo (the cabinet).
 import { contact, museumProject, projects } from '../../projects'
 import { stages } from './stages'
+import { at } from '../../base.js'
 
 const linkOf = {
-  'sky-studio': '/sky-studio.html',
-  'lost-light': '/lost-light.html',
-  'tide-echo': '/tide-echo.html',
-  rhythm: '/rhythm-game-demo.html',
-  research: '/ai-agent-game.html',
+  'sky-studio': at('/sky-studio.html'),
+  'lost-light': at('/lost-light.html'),
+  'tide-echo': at('/tide-echo.html'),
+  rhythm: at('/rhythm-game-demo.html'),
+  research: at('/ai-agent-game.html'),
   museum: museumProject.link,
 }
 

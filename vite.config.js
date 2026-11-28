@@ -27,7 +27,8 @@ function inkToolkit({ profile = 'bake' } = {}) {
 // ink-lab.html is the scene preview for development; it is served by `vite` but left out of the build.
 export default defineConfig({
   plugins: [react(), inkToolkit()],
-  base: '/',
+  // '/' for Cloudflare; the GitHub Pages workflow sets BASE_PATH=/Leido_Portfolio/ because Pages serves the site from that folder.
+  base: process.env.BASE_PATH || '/',
   build: {
     outDir: 'dist',
     target: 'es2020',

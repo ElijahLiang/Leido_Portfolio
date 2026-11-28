@@ -5,6 +5,7 @@ import documents from './content.json';
 import { CaseFan, ReadingTicks, ResearchDeck, SectionDock } from './Interactions';
 import QuestionField from './QuestionField';
 import './research.css';
+import { at, BASE } from '../base.js';
 
 function ResearchOverview() {
   const [open, setOpen] = useState(0);
@@ -28,13 +29,13 @@ function QuoteEvidence({ quotes }) {
 function CaseDocument({ item }) {
   const content=documents[item.id];
   return <main className="research-case-page" id="main-content">
-    <nav className="research-breadcrumb" aria-label="返回"><a href="/ai-agent-game.html#experiments">← AI 叙事玩法研究</a><a href="/games">完整作品集</a></nav>
+    <nav className="research-breadcrumb" aria-label="返回"><a href={at('/ai-agent-game.html#experiments')}>← AI 叙事玩法研究</a><a href={at('/')}>完整作品集</a></nav>
     <header className="research-case-header"><p className="eyebrow">AI narrative research · case {item.roman}</p><h1>{item.title}</h1><p>{item.question}</p><div className="research-tags"><span>子案例 {item.roman} / IV</span><span>{item.date}</span>{item.duration&&<span>{item.duration}</span>}<span>{item.stage}</span><span>{item.status}</span></div></header>
     <img className="research-case-cover" src={item.image} alt={`${item.title}项目封面`} fetchPriority="high" />
-    <div className="research-case-layout"><article className="case-document" dangerouslySetInnerHTML={{__html:content.html.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu,'')}} /><aside className="research-case-aside"><p className="eyebrow">所属研究项目</p><a href="/ai-agent-game.html">AI 叙事玩法研究 ↗</a><p className="eyebrow">阶段发现</p><p>{item.finding}</p><p className="eyebrow">技术与方法</p><div className="research-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div>{item.video&&<a className="text-link" href={item.video} target="_blank" rel="noopener noreferrer">观看演示 <span>↗</span></a>}{item.document&&<a className="text-link" href={item.document} target="_blank" rel="noopener noreferrer">设计文档 <span>↗</span></a>}</aside></div>
+    <div className="research-case-layout"><article className="case-document" dangerouslySetInnerHTML={{__html:content.html.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu,'').replace(/(src|href|poster)="\/(?!\/)/g,`$1="${BASE}`)}} /><aside className="research-case-aside"><p className="eyebrow">所属研究项目</p><a href={at('/ai-agent-game.html')}>AI 叙事玩法研究 ↗</a><p className="eyebrow">阶段发现</p><p>{item.finding}</p><p className="eyebrow">技术与方法</p><div className="research-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div>{item.video&&<a className="text-link" href={item.video} target="_blank" rel="noopener noreferrer">观看演示 <span>↗</span></a>}{item.document&&<a className="text-link" href={item.document} target="_blank" rel="noopener noreferrer">设计文档 <span>↗</span></a>}</aside></div>
     <QuoteEvidence quotes={content.quotes}/>
     <section className="more-cases"><div><span className="eyebrow">more cases · 同一研究项目</span><h2>继续看其他子案例</h2><p>拖动、点击侧边卡片或用方向键切换</p></div><CaseFan cases={researchCases.filter(other=>other.id!==item.id)} /></section>
-    <nav className="research-end-links" aria-label="继续探索"><a href="/ai-agent-game.html#experiments">返回完整研究集合 ↗</a><a href="/games">查看其他作品 ↗</a></nav>
+    <nav className="research-end-links" aria-label="继续探索"><a href={at('/ai-agent-game.html#experiments')}>返回完整研究集合 ↗</a><a href={at('/')}>查看其他作品 ↗</a></nav>
     <ReadingTicks />
   </main>;
 }
@@ -52,5 +53,5 @@ export default function ResearchApp() {
       requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView());
     }
   },[item]);
-  return <><div className="research-shell" inert={menuOpen||undefined}><a className="skip-link" href="#main-content">跳到主要内容</a><Header onMenu={()=>setMenuOpen(true)}/>{item?<CaseDocument item={item}/>:<ResearchOverview/>}<footer className="site-footer research-footer"><a href="/">Leido.</a><span>stay curious, keep playing.</span><a href="/#contact">联系我 ↗</a></footer></div>{menuOpen&&<Menu close={close} navigate={()=>setMenuOpen(false)}/>}</>;
+  return <><div className="research-shell" inert={menuOpen||undefined}><a className="skip-link" href="#main-content">跳到主要内容</a><Header onMenu={()=>setMenuOpen(true)}/>{item?<CaseDocument item={item}/>:<ResearchOverview/>}<footer className="site-footer research-footer"><a href={at('/')}>Leido.</a><span>stay curious, keep playing.</span><a href={at('/#contact')}>联系我 ↗</a></footer></div>{menuOpen&&<Menu close={close} navigate={()=>setMenuOpen(false)}/>}</>;
 }

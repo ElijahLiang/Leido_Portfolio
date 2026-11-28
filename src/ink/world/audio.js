@@ -9,6 +9,7 @@
 // A browser will not let a page make sound until the visitor has touched it, so nothing exists until
 // `unlock()` is called from a click, a tap or a key press.
 import { createJet } from './jet.js'
+import { at } from '../../base.js'
 
 const MUTED = 'ink-muted'
 
@@ -19,7 +20,7 @@ const LADDER = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880
 // minute. The file is the loop and then its tail (the last notes and the room ringing out); `loop` is
 // how many seconds in the next pass has to begin, on top of that tail, for the join to be seamless.
 // It is an MP3 because every browser can decode one (AAC is missing from some, VS Code's own among them).
-const MUSIC = { file: '/audio/echo-box.mp3', loop: 48 * 3 * 60 / 100, level: 0.7 }
+const MUSIC = { file: at('/audio/echo-box.mp3'), loop: 48 * 3 * 60 / 100, level: 0.7 }
 
 export function createAudio() {
   let ctx, master, fx, music, space, meter, noiseBuffer, softBuffer, jet

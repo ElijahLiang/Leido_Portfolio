@@ -12,6 +12,7 @@ import { about, contact, projectOf, propNames } from './content.js'
 import { icon, sprite } from './icons.js'
 import { inflate, unpack } from './pack.mjs'
 import { createAudio } from './audio.js'
+import { BASE } from '../../base.js'
 
 const $ = id => document.getElementById(id)
 const h = (tag, props = {}, ...children) => {
@@ -114,7 +115,7 @@ async function start() {
   // draws it are fetched together. The download is most of the wait, so it drives the climb.
   const [kit, saved] = await Promise.all([
     import('virtual:ink-toolkit'),
-    download(`/world/islands-${quality}.bin`, share => climb(0.05 + 0.8 * share)).catch(error => { console.warn('No baked world to download; it will be built here instead.', error) })
+    download(`${BASE}world/islands-${quality}.bin`, share => climb(0.05 + 0.8 * share)).catch(error => { console.warn('No baked world to download; it will be built here instead.', error) })
   ])
   climb(0.9)
   const scene = islands(kit)

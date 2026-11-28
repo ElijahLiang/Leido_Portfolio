@@ -1,4 +1,5 @@
 import { caseUrl, researchCases } from '../../research/data';
+import { at } from '../../base.js'
 
 // What the props on each island hold, keyed by project number: the design write-up (hook, info, moves)
 // and the demo reel (media). Copy is taken from the project pages; `thumb` feeds the reel strip.
@@ -42,7 +43,7 @@ export const stages = {
       ['荒地辨火', '真火有稳定的「短、短、长」节奏，假火的节奏紊乱。'],
     ],
     media: [
-      { type: 'video', src: '/games/lost-light/trailer.mp4', poster: '/games/thumbs/lost-light-poster-m.webp', thumb: '/games/thumbs/lost-light-poster-s.webp', caption: '宣传短片 · 1 分 32 秒 · 游戏内实机渲染' },
+      { type: 'video', src: at('/games/lost-light/trailer.mp4'), poster: at('/games/thumbs/lost-light-poster-m.webp'), thumb: at('/games/thumbs/lost-light-poster-s.webp'), caption: '宣传短片 · 1 分 32 秒 · 游戏内实机渲染' },
       shot('lost-light', 'village-dusk', '黄昏中的阶地村落全景'),
       shot('lost-light', 'ui-altar', '火坛拼印：足印、余烬、手印按顺序压上坛心'),
       shot('lost-light', 'ui-dialogue', '与铁匠对话，玩家可以自由输入回应'),
@@ -90,8 +91,8 @@ export const stages = {
       ['格挡干扰', '同时格挡智械的反击与干扰。'],
     ],
     media: [
-      { type: 'image', thumb: '/video-covers/rhythm-game-cover.svg', src: '/video-covers/rhythm-game-cover.svg', caption: '智械驯服专家 · 音游 Demo' },
-      { type: 'embed', thumb: '/video-covers/rhythm-game-cover.svg', src: 'https://player.bilibili.com/player.html?isOutside=true&aid=116757796756807&bvid=BV1p6jg6CEAp&cid=39153698760&p=1&autoplay=0', caption: '游戏 Demo 演示 · 视频托管于 Bilibili' },
+      { type: 'image', thumb: at('/video-covers/rhythm-game-cover.svg'), src: at('/video-covers/rhythm-game-cover.svg'), caption: '智械驯服专家 · 音游 Demo' },
+      { type: 'embed', thumb: at('/video-covers/rhythm-game-cover.svg'), src: 'https://player.bilibili.com/player.html?isOutside=true&aid=116757796756807&bvid=BV1p6jg6CEAp&cid=39153698760&p=1&autoplay=0', caption: '游戏 Demo 演示 · 视频托管于 Bilibili' },
     ],
     links: [{ label: 'B 站观看演示', href: 'https://www.bilibili.com/video/BV1p6jg6CEAp/' }],
   },
@@ -120,7 +121,7 @@ export const stages = {
       ['讲解', '根据游客的位置和问题实时生成讲解。'],
       ['引路', '引导游客穿行于展厅，回应场景变化。'],
     ],
-    media: [{ type: 'image', thumb: '/video-covers/SgXNTRx8tP0.jpg', src: '/video-covers/SgXNTRx8tP0.jpg', caption: '鸿山博物馆虚拟展厅中的虚拟讲解员' }],
+    media: [{ type: 'image', thumb: at('/video-covers/SgXNTRx8tP0.jpg'), src: at('/video-covers/SgXNTRx8tP0.jpg'), caption: '鸿山博物馆虚拟展厅中的虚拟讲解员' }],
     links: [{ label: '观看演示视频', href: 'https://youtu.be/SgXNTRx8tP0' }, { label: '技术博客', href: 'https://elijahliang.github.io/Leiodo-Journey-Development/' }],
   },
 };
