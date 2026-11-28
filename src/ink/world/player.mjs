@@ -1,7 +1,8 @@
-// The astronaut's rules: walking on an island, jetting between islands, landing, falling.
-// It reads where the islands are from the scene's `terrain` and `world.land`, and writes the
-// astronaut's pose into `world.actor` for the scene to draw. No rendering or input lives here,
-// so the rules can be run headless.
+// The astronaut's rules: walking, jetting, landing, falling, and the flights it makes by itself.
+// What is solid comes from the world's own sculpture (`world.solid`, see solid.mjs): whatever can be seen
+// can be stood on and cannot be passed through — the ground, a roof, a treetop, a dragon's rib.
+// It writes the astronaut's pose into `world.actor` for the scene to draw. No rendering or input
+// lives here, so the rules can be run headless.
 import { isles, terrain } from '../scenes/islands.mjs';
 
 const WALK = 3.9; // units per second on the ground
@@ -14,6 +15,12 @@ const JUMP = 4.6; // upward speed leaving the ground
 const BURN = 3.4; // seconds of jet in a full tank
 const REFILL = 1.1; // tanks per second on the ground
 const BODY = 0.2; // the astronaut's radius
+const TALL = 0.95; // and its height
+const STEP = 0.36; // the tallest thing walked up onto: a kerb, a plinth, a stair
+const DROP = 0.5; // the deepest step down taken at a walk; past that is an edge, and edges are not walked off
+const GRACE = 0.4; // a foot that comes in just under a ledge is helped up onto it
+const PIECE = 0.06; // motion is taken in pieces no longer than this (half a cell of the solid grid), so nothing thin is stepped through
+const SKY = 2.4; // this much open air above a spot makes it one a flight can come down on
 const LOST = 26; // this far below the lowest island counts as fallen
 
 const byId = Object.fromEntries(isles.map(isle => [isle.id, isle]));
@@ -22,86 +29,159 @@ const turnToward = (from, to, amount) => {
   const delta = Math.atan2(Math.sin(to - from), Math.cos(to - from));
   return from + delta * Math.min(1, amount);
 };
+// a sideways move tried straight, then turned a little, then a lot, to either hand: how a body slides round what it meets
+const TURNS = [0, 0.6, -0.6, 1.2, -1.2].map(a => [Math.cos(a), Math.sin(a)]);
+// where to look for somewhere to stand near a point: the point itself, then rings going outward
+const RINGS = [[0, 0]];
+for (const d of [0.3, 0.6, 1, 1.5, 2.1, 2.8]) for (let k = 0; k < 8; k++) RINGS.push([Math.sin(k * Math.PI / 4 + d) * d, Math.cos(k * Math.PI / 4 + d) * d]);
 
 export function createPlayer(world, startId = 'home') {
   const actor = world.actor;
+  const solid = world.solid;
   const top = id => world.land[id].top;
   const state = {
-    on: null, // the island stood on, or null in the air
+    on: null, // the island stood on (whatever on it is underfoot), or null in the air
     last: startId, // the last island stood on: where a fall leads back to
-    rel: [0, 0], // position on that island, relative to its centre
+    y: 0, // the height of the floor underfoot
+    shown: 0, // the height the astronaut is drawn at, easing toward it: a kerb is a step and not a jump
     v: [0, 0, 0],
     fuel: 1,
     burning: false,
-    flight: null, // an automatic flight to another island
-    goal: null, // a point on this island being walked to
+    flight: null, // a flight being made by itself
+    goal: null, // a point [x, z] being walked to
     stride: 0,
     squash: { x: 1, v: 0 }
   };
 
-  // keep a point on an island's top clear of its edge and its landmarks
-  function settle(isle, rel) {
-    for (const [bx, bz, br] of isle.blocks) {
-      const dx = rel[0] - bx, dz = rel[1] - bz, d = Math.hypot(dx, dz), keep = br + BODY;
-      if (d < keep) {
-        const k = d > 1e-4 ? keep / d : 0;
-        rel[0] = d > 1e-4 ? bx + dx * k : bx + keep;
-        rel[1] = d > 1e-4 ? bz + dz * k : bz;
-      }
+  // is there room for the body with its feet at this height?
+  const free = (x, y, z) => solid.fits(x, y, y + TALL, z, BODY);
+  // somewhere to put the feet: a floor under the body, the middle of the body over it, room to stand
+  const stands = (x, y, z) => y > -Infinity && solid.floor(x, z, y, 0.3, 0.07) > -Infinity && free(x, y, z);
+
+  // Which island's scene a place belongs to: the one whose top it is over, or failing that the nearest.
+  function isleAt(x, y, z) {
+    let best = startId, least = Infinity;
+    for (const isle of isles) {
+      const out = Math.max(0, Math.hypot(x - isle.at[0], z - isle.at[2]) - isle.r), height = y - top(isle.id);
+      const far = out * 3 + (height >= -0.6 ? height : 2 - height * 3);
+      if (far < least) { least = far; best = isle.id; }
     }
-    const d = Math.hypot(rel[0], rel[1]), limit = terrain.walkRadius(isle);
-    if (d > limit) {
-      rel[0] *= limit / d;
-      rel[1] *= limit / d;
-    }
-    return rel;
+    return best;
   }
 
-  function land(id, events) {
-    const isle = byId[id];
-    state.on = state.last = id;
-    state.rel = settle(isle, [actor.p[0] - isle.at[0], actor.p[2] - isle.at[2]]);
+  // Somewhere to stand at or near a point: on whatever is at that height first (a roof that was
+  // pointed at), otherwise on whatever is below. `sky` asks for that much open air overhead.
+  function findSpot(x, z, y, sky = 0) {
+    for (const depth of [0.8, 16])
+      for (const [dx, dz] of RINGS) {
+        if (depth < 1 && Math.hypot(dx, dz) > 0.7) break;
+        const px = x + dx, pz = z + dz, h = solid.floor(px, pz, y + 0.45, depth, BODY);
+        if (stands(px, h, pz) && (!sky || solid.fits(px, h + TALL, h + TALL + sky, pz, BODY))) return [px, h, pz];
+      }
+    return null;
+  }
+
+  function land(events) {
+    // come down with only the edge of a boot on something: shuffle in until the body is over it
+    const [x, y, z] = actor.p;
+    if (solid.floor(x, z, y, 0.3, 0.07) === -Infinity) {
+      const firm = RINGS.slice(1, 9).map(([dx, dz]) => [x + dx * 0.6, solid.floor(x + dx * 0.6, z + dz * 0.6, y + STEP, STEP + 0.2, BODY), z + dz * 0.6]).find(p => stands(...p));
+      if (firm) actor.p = firm;
+    }
+    state.on = state.last = isleAt(actor.p[0], actor.p[1], actor.p[2]);
+    state.y = state.shown = actor.p[1];
     state.v = [0, 0, 0];
     state.flight = null;
     state.burning = false;
     state.squash.v = -5.5;
-    world.dip?.(id);
-    events?.push({ type: 'land', id });
+    world.dip?.(state.on);
+    events?.push({ type: 'land', id: state.on });
   }
 
   function place(id) {
-    const isle = byId[id];
-    actor.p = [isle.at[0] + isle.spawn[0], top(id), isle.at[2] + isle.spawn[1]];
+    const isle = byId[id], x = isle.at[0] + isle.spawn[0], z = isle.at[2] + isle.spawn[1];
+    actor.p = findSpot(x, z, top(id)) ?? [x, top(id), z];
     actor.face = Math.atan2(isle.spawn[0], isle.spawn[1]); // back to the landmark, facing out
     actor.lean = 0;
     state.fuel = 1;
     state.goal = null;
-    land(id);
+    land();
   }
 
-  // a scripted flight to a point on another island (or a walk, if it is this one)
-  function flyTo(id, rel) {
+  // A flight made by itself to a point on an island: `rel` is [x, z] from its centre (its landing
+  // spot if left out) and `height` how high up the point is (a roof that was tapped; the island's
+  // top if left out). On the same level of the same island it is a walk instead.
+  function flyTo(id, rel, height) {
     const isle = byId[id];
     if (!isle) return;
-    const to = settle(isle, rel ? [...rel] : [...isle.spawn]);
-    if (state.on === id) {
-      state.goal = to;
+    const x = isle.at[0] + (rel ? rel[0] : isle.spawn[0]), z = isle.at[2] + (rel ? rel[1] : isle.spawn[1]), y = height ?? top(id);
+    const want = findSpot(x, z, y) ?? [x, top(id), z];
+    if (state.on && !state.flight && Math.abs(want[1] - state.y) < 0.12 && isleAt(...want) === state.on) {
+      state.goal = [want[0], want[2]];
       return;
     }
-    launch({ id, end: () => [isle.at[0] + to[0], top(id), isle.at[2] + to[1]] }, terrain.flight.lift, terrain.flight.bow);
+    // come down where there is open sky, and walk the rest if that is not quite where was meant
+    const down = findSpot(x, z, y, SKY) ?? want;
+    const rest = Math.hypot(down[0] - want[0], down[2] - want[2]) > 0.15 && Math.abs(down[1] - want[1]) < 0.12 ? [want[0], want[2]] : null;
+    launch({ lands: true, end: down, then: rest }, terrain.flight.lift, terrain.flight.bow);
   }
 
-  // a scripted flight through a point in the air (a star), then on to the island last stood on
+  // a flight through a point in the air (a star, a jellyfish), then on to the island last stood on
   function flyThrough(point) {
-    launch({ id: null, next: state.last, end: () => point }, 0.3, 0.04);
+    launch({ lands: false, next: state.last, end: [...point] }, 0.3, 0.04);
   }
 
-  function launch(flight, lift, bow) {
-    const end = flight.end(), span = Math.hypot(end[0] - actor.p[0], end[1] - actor.p[1], end[2] - actor.p[2]);
-    state.flight = { ...flight, from: [...actor.p], t: 0, time: Math.max(0.7, Math.min(3.4, span / 9.5)), arc: lift + span * bow };
+  // a point on a flight's path: an eased line from start to end, lifted by `arc` and bowed sideways by `bow` at the middle
+  function along(flight, u) {
+    const e = u * u * (3 - 2 * u), s = Math.sin(Math.PI * u), { from, end } = flight;
+    const dx = end[0] - from[0], dz = end[2] - from[2], flat = Math.hypot(dx, dz) || 1;
+    return [from[0] + dx * e + (dz / flat) * flight.bow * s, from[1] + (end[1] - from[1]) * e + flight.arc * s, from[2] + dz * e - (dx / flat) * flight.bow * s];
+  }
+  // how much of a path runs through something solid (in pieces), and how long the path is
+  function survey(flight) {
+    let blocked = 0, length = 0, before = flight.from;
+    for (let i = 1, n = Math.max(8, Math.ceil(flight.span / 0.09)); i <= n; i++) {
+      const p = along(flight, i / n);
+      length += Math.hypot(p[0] - before[0], p[1] - before[1], p[2] - before[2]);
+      if (i < n && !free(p[0], p[1], p[2])) blocked++;
+      before = p;
+    }
+    return { blocked, length };
+  }
+  // Sets off, by the lowest and straightest path that passes through nothing: over what is in the
+  // way if a higher arc clears it, round it if not.
+  function launch(flight, lift, sag) {
+    const from = [...actor.p], end = flight.end, span = Math.hypot(end[0] - from[0], end[1] - from[1], end[2] - from[2]);
+    let best;
+    search: for (const side of [0, 0.22, -0.22, 0.5, -0.5])
+      for (const high of [1, 1.8, 3, 4.6, 6.5]) {
+        const path = { ...flight, from, span, arc: (lift + span * sag) * high, bow: side * span };
+        const { blocked, length } = survey(path);
+        if (!best || blocked < best.blocked) best = { ...path, blocked, length };
+        if (!blocked) break search;
+      }
+    state.flight = { ...best, t: 0, time: Math.max(0.7, Math.min(4.2, best.length / 9.5)) };
     state.on = null;
     state.goal = null;
     state.squash.v = 4;
+  }
+
+  // One piece of a walk: to (x, z) if there is floor there within a step up or down, room to stand, and it is not an edge.
+  function walkTo(x, z) {
+    const h = solid.floor(x, z, state.y + STEP, STEP + DROP, BODY);
+    if (!stands(x, h, z)) return false;
+    actor.p[0] = x;
+    actor.p[2] = z;
+    state.y = h;
+    return true;
+  }
+
+  // If the body is somehow inside something (a bad start, a world that changed under it), lift it out.
+  function rescue() {
+    const [x, y, z] = actor.p;
+    for (let up = 0.05; up < 6; up += 0.05)
+      if (free(x, y + up, z)) { actor.p[1] = state.y = state.shown = y + up; return; }
+    place(state.last);
   }
 
   function step(dt, input) {
@@ -115,55 +195,65 @@ export function createPlayer(world, startId = 'home') {
       state.flight = null;
       state.v[1] = Math.max(state.v[1], 0);
     }
+    if (!state.flight && !free(actor.p[0], state.on ? state.y : actor.p[1], actor.p[2])) rescue();
 
     if (state.flight) {
       const flight = state.flight;
       flight.t += dt;
-      const u = Math.min(1, flight.t / flight.time), e = u * u * (3 - 2 * u);
-      const end = flight.end();
-      const next = [
-        flight.from[0] + (end[0] - flight.from[0]) * e,
-        flight.from[1] + (end[1] - flight.from[1]) * e + flight.arc * Math.sin(Math.PI * u),
-        flight.from[2] + (end[2] - flight.from[2]) * e
-      ];
+      const u = Math.min(1, flight.t / flight.time), next = along(flight, u);
       if (dt > 0) state.v = next.map((value, i) => (value - actor.p[i]) / dt);
       actor.p = next;
-      actor.face = turnToward(actor.face, Math.atan2(end[0] - flight.from[0], end[2] - flight.from[2]), dt * 9);
+      const ahead = along(flight, Math.min(1, u + 0.05));
+      if (Math.hypot(ahead[0] - next[0], ahead[2] - next[2]) > 0.02) actor.face = turnToward(actor.face, Math.atan2(ahead[0] - next[0], ahead[2] - next[2]), dt * 9);
       actor.lean = 0.45 * Math.sin(Math.PI * u);
-      state.burning = !flight.id || u < 0.82;
+      state.burning = !flight.lands || u < 0.82;
       if (u >= 1) {
-        if (flight.id) land(flight.id, events);
-        else flyTo(flight.next);
+        if (flight.lands) {
+          actor.p = [...flight.end];
+          land(events);
+          state.goal = flight.then;
+        } else flyTo(flight.next);
       }
     } else if (state.on) {
-      const isle = byId[state.on];
       if (manual) state.goal = null;
       else if (state.goal) {
-        const dx = state.goal[0] - state.rel[0], dz = state.goal[1] - state.rel[1], d = Math.hypot(dx, dz);
+        const dx = state.goal[0] - actor.p[0], dz = state.goal[1] - actor.p[2], d = Math.hypot(dx, dz);
         if (d < 0.08) state.goal = null;
         else dir = [dx / d * Math.min(1, d * 3), dz / d * Math.min(1, d * 3)];
       }
-      const before = [...state.rel];
-      state.rel[0] += dir[0] * WALK * dt;
-      state.rel[1] += dir[1] * WALK * dt;
-      settle(isle, state.rel);
-      const moved = Math.hypot(state.rel[0] - before[0], state.rel[1] - before[1]);
+      const pace = Math.hypot(dir[0], dir[1]), want = WALK * dt * pace;
+      let moved = 0;
+      if (want > 0) {
+        const pieces = Math.ceil(want / PIECE), length = want / pieces;
+        for (let i = 0; i < pieces; i++) {
+          const fx = dir[0] / pace * length, fz = dir[1] / pace * length;
+          // straight on if it can; otherwise sliding along whatever is in the way
+          const went = TURNS.find(([cos, sin]) => walkTo(actor.p[0] + (fx * cos - fz * sin) * cos, actor.p[2] + (fx * sin + fz * cos) * cos));
+          if (!went) break;
+          moved += length * went[0];
+        }
+      }
       // walking into something that will not give way: stop trying
-      if (state.goal && moved < WALK * dt * 0.2) state.goal = null;
-      const pace = Math.hypot(dir[0], dir[1]);
+      if (state.goal && moved < want * 0.2) state.goal = null;
       if (pace > 0.05) {
         actor.face = turnToward(actor.face, Math.atan2(dir[0], dir[1]), dt * 12);
         state.stride += dt * 11 * pace;
       } else state.stride = 0;
       actor.lean = 0;
-      actor.p = [isle.at[0] + state.rel[0], top(state.on) + 0.07 * Math.abs(Math.sin(state.stride)), isle.at[2] + state.rel[1]];
+      state.shown = state.y + (state.shown - state.y) * Math.exp(-dt * 22);
+      actor.p[1] = state.shown + 0.07 * Math.abs(Math.sin(state.stride));
       state.fuel = Math.min(1, state.fuel + dt * REFILL);
       state.burning = false;
       if (input.jet && state.fuel > 0.12) {
         state.on = null;
+        actor.p[1] = state.y;
         state.v = [dir[0] * WALK, JUMP, dir[1] * WALK];
         state.squash.v = 5;
         events.push({ type: 'takeoff' });
+      } else if (solid.floor(actor.p[0], actor.p[2], state.y, 0.2, BODY) === -Infinity) {
+        // nothing underfoot any more
+        state.on = null;
+        actor.p[1] = state.y;
       }
     } else {
       state.burning = input.jet && state.fuel > 0;
@@ -173,32 +263,41 @@ export function createPlayer(world, startId = 'home') {
       const grip = 1 - Math.exp(-dt * 5);
       state.v[0] += (dir[0] * FLY - state.v[0]) * grip;
       state.v[2] += (dir[1] * FLY - state.v[2]) * grip;
-      const was = actor.p[1];
-      const p = actor.p.map((value, i) => value + state.v[i] * dt);
-      for (const isle of isles) {
-        const dx = p[0] - isle.at[0], dz = p[2] - isle.at[2], d = Math.hypot(dx, dz), y = top(isle.id);
-        // coming down onto the top — with a little grace for a foot that just misses the rim
-        if (state.v[1] <= 0 && d < terrain.walkRadius(isle) + 0.4 && was >= y - 0.45 && p[1] <= y) {
-          actor.p = [p[0], y, p[2]];
-          land(isle.id, events);
-          break;
-        }
-        // the rock underneath is solid: slide round it
-        if (p[1] < y - 0.05) {
-          const keep = terrain.bodyRadius(isle, p[1]) + BODY;
-          if (keep > BODY && d < keep) {
-            const k = d > 1e-4 ? keep / d : 0;
-            p[0] = d > 1e-4 ? isle.at[0] + dx * k : isle.at[0] + keep;
-            p[2] = d > 1e-4 ? isle.at[2] + dz * k : isle.at[2];
+
+      let [x, y, z] = actor.p, landed = false;
+      const pieces = Math.max(1, Math.ceil(Math.hypot(...state.v) * dt / PIECE)), h = dt / pieces;
+      for (let i = 0; i < pieces && !landed; i++) {
+        const fx = state.v[0] * h, fz = state.v[2] * h;
+        if (fx || fz) {
+          if (free(x + fx, y, z + fz)) { x += fx; z += fz; }
+          else {
+            // coming in just under a ledge while not climbing: step up onto it
+            const ledge = state.v[1] <= 0.5 ? solid.floor(x + fx, z + fz, y + GRACE, GRACE, BODY) : -Infinity;
+            if (ledge > y && stands(x + fx, ledge, z + fz)) { x += fx; z += fz; y = ledge; landed = true; break; }
+            // otherwise slide round it, or stop against it
+            const way = TURNS.slice(1).find(([cos, sin]) => free(x + (fx * cos - fz * sin) * cos, y, z + (fx * sin + fz * cos) * cos));
+            if (way) { x += (fx * way[0] - fz * way[1]) * way[0]; z += (fx * way[1] + fz * way[0]) * way[0]; }
+            else state.v[0] = state.v[2] = 0;
           }
         }
+        const fy = state.v[1] * h;
+        if (fy > 0) {
+          if (free(x, y + fy, z)) y += fy;
+          else state.v[1] = 0; // a ceiling
+        } else if (fy < 0) {
+          // coming down onto whatever is there
+          const floor = solid.floor(x, z, y, -fy, BODY);
+          if (floor > -Infinity) { y = floor; landed = true; }
+          else y += fy;
+        }
       }
-      if (!state.on) {
-        actor.p = p;
+      actor.p = [x, y, z];
+      if (landed) land(events);
+      else {
         const speed = Math.hypot(state.v[0], state.v[2]);
         if (speed > 0.4) actor.face = turnToward(actor.face, Math.atan2(state.v[0], state.v[2]), dt * 8);
         actor.lean += (Math.min(0.42, speed * 0.07) - actor.lean) * Math.min(1, dt * 8);
-        if (p[1] < lowest - LOST) {
+        if (y < lowest - LOST) {
           place(state.last);
           events.push({ type: 'respawn', id: state.last });
         }

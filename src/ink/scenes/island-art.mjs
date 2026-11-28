@@ -1,7 +1,9 @@
 // What stands on each island. Every function receives the island's tool kit `T` from islands.mjs:
 // positions are [x, height above the top, z] from the middle of the island's top, in world units.
-// Anything solid that the astronaut should not walk through also needs a circle in that island's
-// `blocks` in islands.mjs; the props (lectern, cabinet, notice board) are placed there too.
+// Whatever is sculpted here is solid for the astronaut too — it can be landed on and cannot be
+// walked or flown through — because the controller reads the finished art (src/ink/world/solid.mjs).
+// Only the loose dabs added with `T.after`, `T.fireflies`, `T.fall`, `T.rise`, `T.falls` and
+// `T.marker` are not. The props (lectern, cabinet, notice board) are listed in islands.mjs.
 
 const TAU = Math.PI * 2;
 

@@ -9,3 +9,9 @@ index_backup.html
 
 # Ink Studio CLI renders and baselines
 studio
+
+# The baked world, made by scripts/bake-world.mjs before every dev and build
+public/world
+
+# Python's leftovers from scripts/music
+__pycache__

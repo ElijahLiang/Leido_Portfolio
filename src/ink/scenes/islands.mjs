@@ -9,6 +9,7 @@
 // controller (src/ink/world/player.mjs) writes every frame; rendered from the CLI it simply stands
 // at the spawn point. Uses only what the `bake` build profile ships.
 import { dress } from './island-art.mjs';
+import { fieldOf, sampleSolid } from '../world/solid.mjs';
 
 // The renderer treats anything below y = -30 as put away and does not draw it, so the whole world
 // (stars included) is lifted well clear of that.
@@ -16,52 +17,40 @@ const LIFT = 220;
 const TOP = 0.25; // the walkable surface sits this far above an island's `at`
 // a scripted flight between islands rises by lift + bow x its length at the middle
 const FLIGHT = { lift: 1.6, bow: 0.12 };
-const PROP = 0.5; // the radius a prop blocks
 
 // Everything that can be stood on. `r` is the radius; `spawn` is where the astronaut lands by
-// default; `props` are the things to find, each { kind: 'doc' | 'demo' | 'about', at: [x, z] };
-// `blocks` are [x, z, radius] circles that cannot be walked through. All relative to the centre.
+// default; `props` are the things to find, each { kind: 'doc' | 'demo' | 'about', at: [x, z] }.
+// All relative to the centre. What can be stood on and what is in the way is not listed here: it
+// is read off the sculpture as it is made (`solid` in `assemble`, and src/ink/world/solid.mjs).
 // An islet with `parent` belongs to that island's scene (same project, no entry of its own in the
 // island list). One with `secret` is an easter egg: { egg, kicker, title, line }.
 const ECHO = [17, 3, -13];
 export const isles = [
   { id: 'home', title: 'Leido', at: [0, 0, 0], r: 5.2, spawn: [1.3, 2.4],
-    props: [{ kind: 'about', at: [-0.9, 1.9] }],
-    blocks: [[-2.3, -1.7, 0.4], [2.3, -1.9, 1.0], [0.5, -0.3, 0.55], [-3.6, 0.2, 0.8]] },
+    props: [{ kind: 'about', at: [-0.9, 1.9] }] },
   { id: 'sky-studio', title: '记忆的回声', at: ECHO, r: 5.6, spawn: [-0.4, 3.6],
-    props: [{ kind: 'demo', at: [-2.9, 1.6] }],
-    blocks: [[-2.6, -2.2, 0.45], [1.3, -1.9, 0.4], [3.1, -1.9, 0.4], [-0.6, 0.2, 0.75], [3.6, 1.7, 0.35]] },
+    props: [{ kind: 'demo', at: [-2.9, 1.6] }] },
   { id: 'echo-tower', parent: 'sky-studio', at: [ECHO[0] + 6.1, ECHO[1] + 2.7, ECHO[2] - 4.4], r: 2.9, spawn: [-0.9, 1.5],
-    props: [{ kind: 'doc', at: [0.9, 1.2] }],
-    blocks: [[0.3, -1.0, 0.95]] },
+    props: [{ kind: 'doc', at: [0.9, 1.2] }] },
   { id: 'echo-grove', parent: 'sky-studio', at: [ECHO[0] - 6.9, ECHO[1] - 2.4, ECHO[2] + 2.9], r: 2.6, spawn: [0.6, 1.2],
-    props: [], blocks: [[-0.7, -0.6, 0.4]] },
+    props: [] },
   { id: 'echo-drop', parent: 'sky-studio', at: [ECHO[0] + 4.9, ECHO[1] - 3.6, ECHO[2] + 5.6], r: 1.9, spawn: [0, 0.6],
-    props: [], blocks: [] },
+    props: [] },
   { id: 'lost-light', title: '丢失的光明', at: [23, -2, 7], r: 5.6, spawn: [0.2, 3.7],
-    props: [{ kind: 'doc', at: [-2.4, 2.3] }, { kind: 'demo', at: [2.5, 2.2] }],
-    blocks: [[0, -1.7, 1.25], [-3.5, 0.3, 0.4], [-2.1, 0.3, 0.4], [3.1, -2.2, 1.3], [-3.3, -2.7, 0.3], [4.2, 0.4, 0.5]] },
+    props: [{ kind: 'doc', at: [-2.4, 2.3] }, { kind: 'demo', at: [2.5, 2.2] }] },
   { id: 'tide-echo', title: '上岸', at: [7, -3.5, 21], r: 6, spawn: [-0.4, 4.3],
-    props: [{ kind: 'doc', at: [0.1, -1.3] }, { kind: 'demo', at: [-2.5, 3.5] }],
-    blocks: [[-2.7, -2.5, 0.95], [-3.6, 0.9, 1.0], [3.3, -2.6, 0.7], [1.4, -3.9, 0.3], [-0.9, -4.3, 0.3]] },
+    props: [{ kind: 'doc', at: [0.1, -1.3] }, { kind: 'demo', at: [-2.5, 3.5] }] },
   { id: 'rhythm', title: '智械驯服专家', at: [-15, -1.5, 17], r: 5.4, spawn: [0, 3.7],
-    props: [{ kind: 'doc', at: [-2.7, 1.7] }, { kind: 'demo', at: [2.7, 1.7] }],
-    blocks: [[0, -2, 1.5], [-2.9, -1.9, 0.6], [2.9, -1.9, 0.6]] },
+    props: [{ kind: 'doc', at: [-2.7, 1.7] }, { kind: 'demo', at: [2.7, 1.7] }] },
   { id: 'research', title: 'AI 叙事玩法研究', at: [-23, 2, -2], r: 5.4, spawn: [0.9, 3.7],
-    props: [{ kind: 'doc', at: [0.9, 1.4] }, { kind: 'demo', at: [-2.2, 2.7] }],
-    blocks: [[-0.4, -1.9, 1.5], [3, -0.7, 0.8], [-3.6, 0.2, 0.75], [3, -3, 0.3]] },
+    props: [{ kind: 'doc', at: [0.9, 1.4] }, { kind: 'demo', at: [-2.2, 2.7] }] },
   { id: 'museum', title: '鸿山博物馆 · 虚拟讲解员', at: [-7, 4.5, -20], r: 5.8, spawn: [0, 4],
-    props: [{ kind: 'doc', at: [-2.7, 2.3] }, { kind: 'demo', at: [2.7, 2.3] }],
-    blocks: [[-1.6, -2.4, 1.3], [0, -2.6, 1.4], [1.6, -2.4, 1.3], [1.7, 0.5, 0.35], [-3.6, -0.2, 0.4], [3.6, -0.2, 0.4], [0, 1.9, 0.7]] },
-  { id: 'dragon', at: [-33, -5, 14], r: 5.4, spawn: [0, 3.4], props: [], blocks: [[0, -0.2, 1.1]],
+    props: [{ kind: 'doc', at: [-2.7, 2.3] }, { kind: 'demo', at: [2.7, 2.3] }] },
+  { id: 'dragon', at: [-33, -5, 14], r: 5.4, spawn: [0, 3.4], props: [],
     secret: { egg: 'dragon', kicker: '彩蛋', title: '龙骨屿', line: '它睡了很久很久，眼睛却还亮着' } },
-  { id: 'alien', at: [35, 5, -4], r: 1.9, spawn: [0.2, 0.7], props: [], blocks: [[-0.5, -0.4, 0.4]],
+  { id: 'alien', at: [35, 5, -4], r: 1.9, spawn: [0.2, 0.7], props: [],
     secret: { egg: 'alien', kicker: '彩蛋', title: '钓星星的外星人', line: '嘘 —— 它也在收集星星' } }
-].map(isle => ({
-  ...isle,
-  at: [isle.at[0], isle.at[1] + LIFT, isle.at[2]],
-  blocks: [...isle.blocks, ...isle.props.map(prop => [prop.at[0], prop.at[1], PROP])]
-}));
+].map(isle => ({ ...isle, at: [isle.at[0], isle.at[1] + LIFT, isle.at[2]] }));
 
 // the islands a visitor is told about: one per project, plus home
 export const majors = isles.filter(isle => !isle.parent && !isle.secret);
@@ -92,22 +81,34 @@ export const pickups = (() => {
 
 // Things adrift in the space between the islands. The scene moves them and writes where each is
 // into `world.adrift` every frame, for the page to notice the astronaut brushing past.
-const JELLIES = [[11, 6.5, -5], [4, 2.5, 10], [-10, 5, 6], [-14, 7.5, -10], [15, 1.5, 14], [28, 5, 1], [-2, 9.5, -12], [-26, 1, 22]]
+const JELLIES = [[11, 6.5, -5], [-11, 5.5, 7], [28, 5, 1], [-26, 1, 22]]
   .map(([x, y, z]) => [x, y + LIFT, z]);
-const ROCKS = 5;
+const ROCKS = 3;
+const COMETS = 2;
+const BARS = 7; // the beat bars on the rhythm island
 
-// What the controller needs to know about the ground, without the art.
+// Everything that moves is made at rest in a row high above the islands and carried into place by
+// the rig. Where each rests is fixed here, so a world brought back from a saved copy agrees with
+// the one that was built.
+const REST = [0, LIFT + 70, 0]; // the astronaut
+const NOZZLE = [0, 0.3, -0.27]; // its jet, from its feet
+const STAR = i => [REST[0] + 3 + i * 1.5, REST[1] + 4, REST[2]];
+const SLOT = Object.fromEntries([...JELLIES.map((_, i) => `jelly-${i}`), 'ufo', ...Array.from({ length: ROCKS }, (_, i) => `rock-${i}`), ...Array.from({ length: COMETS }, (_, i) => `comet-${i}`)]
+  .map((name, k) => [name, [REST[0] + 6 + (k % 12) * 5, REST[1] + 12 + Math.floor(k / 12) * 6, REST[2]]]));
+const barAt = i => { const at = isles.find(isle => isle.id === 'rhythm').at; return [at[0] - 1.2 + i * 0.4, at[1] + TOP + 0.3, at[2] - 0.75]; };
+// the paths shooting stars take, far out and high: [start, direction, seconds between, phase]
+const unit = v => { const length = Math.hypot(...v) || 1; return v.map(n => n / length); };
+const TRAILS = [
+  [[-150, LIFT + 95, -120], unit([0.86, -0.22, 0.45]), 11, 0],
+  [[130, LIFT + 120, -140], unit([-0.72, -0.3, 0.62]), 17, 6]
+];
+
+// The shape every island is sculpted from, for whoever needs it without the art.
 export const terrain = {
   top: TOP,
   flight: FLIGHT,
-  // how far from the centre the flat top can be stood on
-  walkRadius: isle => isle.r * 0.95 - 0.15,
-  // the rock underneath: a cone from `depth` below the top, with this radius at height y
-  depth: isle => isle.r * 1.1,
-  bodyRadius: (isle, y) => {
-    const t = (y - (isle.at[1] - isle.r * 1.1)) / (isle.r * 1.1);
-    return t < 0 || t > 1 ? 0 : isle.r * (0.1 + 0.88 * Math.pow(t, 0.5));
-  }
+  // how far below its top an island's rock reaches
+  depth: isle => isle.r * 1.1
 };
 
 // 0 space · 1-5 rock · 6-10 grass · 11-15 warm · 16-17 glow · 18-22 water · 23-27 sand · 28-32 violet
@@ -123,10 +124,24 @@ const PALETTE = [
 export default ({ makeBuilder, makeSculpt, KIT: K }) => {
   // Builds the world a piece at a time, yielding the name of what comes next, so a page can show
   // progress between pieces. The finished world is the generator's return value.
-  function* assemble(seed) {
+  // `coarse` above 1 spaces the dabs that much further apart on every surface: 1.3 builds the same
+  // world from about six tenths of the splats, for phones. The patterns are drawn per pixel, so
+  // at a phone's picture size the difference does not show.
+  // `solid` also works out what in the world is solid, for the astronaut's rules (`world.solid`):
+  // only whoever is going to walk about in it needs that, and it takes a second or two.
+  function* assemble(seed, { coarse = 1, solid = false } = {}) {
     const M = K.M;
     const B = makeBuilder(seed, PALETTE);
     const S = K.sculpt(makeSculpt(B));
+    if (coarse !== 1)
+      for (const shape of ['box', 'ball', 'lathe', 'tube', 'facet', 'canopy', 'pine', 'lip']) {
+        const make = S[shape];
+        S[shape] = (...args) => {
+          const o = args[args.length - 1];
+          if (o && typeof o === 'object' && !Array.isArray(o) && o.res) args[args.length - 1] = { ...o, res: o.res * coarse };
+          return make(...args);
+        };
+      }
     const rig = K.rig(B, S);
     const P = B.P;
     const TAU = Math.PI * 2;
@@ -142,11 +157,11 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
     yield '星空';
     // ---- the sky: stars on a far shell, a band of them thick as a river, one small ringed planet
     const star = (d, radius, size, color) => B.iso(d[0] * radius, LIFT + d[1] * radius, d[2] * radius, size, P[color], 2, { em: true, nd: true });
-    for (let i = 0; i < 820; i++) star(B.randDir(), B.rr(175, 205), B.rr(0.35, 0.8), B.pick([45, 45, 44, 44, 22, 32, 16]));
+    for (let i = 0; i < 620; i++) star(B.randDir(), B.rr(175, 205), B.rr(0.35, 0.8), B.pick([45, 45, 44, 44, 22, 32, 16]));
     {
       // the river runs round a great circle tipped off the horizon
       const tip = M.mul(M.rot([1, 0, 0], 0.55), M.rot([0, 0, 1], 0.35));
-      for (let i = 0; i < 3000; i++) {
+      for (let i = 0; i < 1800 / coarse; i++) {
         const a = B.R() * TAU, spread = B.gauss() * 0.085;
         star(B.norm(M.app(tip, [Math.cos(a), spread, Math.sin(a)])), B.rr(180, 200), B.rr(0.22, 0.5) * (1.3 - Math.min(1, Math.abs(spread) * 8)),
           B.pick([31, 31, 30, 30, 29, 32, 22, 35, 20]));
@@ -204,6 +219,8 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
       magenta: { r: [33, 34, 35], em: true }
     };
     const later = [];
+    const grids = []; // what is solid, island by island
+    const tops = Object.fromEntries(isles.map(isle => [isle.id, isle.at[1] + TOP]));
     const byId = Object.fromEntries(isles.map(isle => [isle.id, isle]));
 
     // sculpting in an island's own space: the origin is the middle of its top
@@ -345,6 +362,11 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
       dress[isle.id](T);
       props(T);
       for (const islet of isles.filter(candidate => candidate.parent === isle.id)) props(on(islet));
+      if (solid) {
+        // the sculptor can say how far any point is from this scene's surfaces — until the bake, which forgets
+        S.ready();
+        grids.push(...sampleSolid(isles.filter(candidate => groupOf(candidate) === isle.id), tops, (px, py, pz) => S.sdf(px, py, pz)));
+      }
       S.bake();
     }
     for (const add of later) add();
@@ -352,20 +374,13 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
     yield '宇航员和漂流物';
     // ---- what moves. Each is made by itself well away from the islands, so nothing shades it, lit
     // from overhead so it can turn without its shading turning with it, and carried into place by the rig.
-    const REST = [0, LIFT + 70, 0];
-    const slots = {};
-    let nextSlot = 0;
-    const slot = name => (slots[name] ??= [REST[0] + 6 + (nextSlot++ % 12) * 5, REST[1] + 12 + Math.floor(nextSlot / 12) * 6, REST[2]]);
     // everything baked inside `make` becomes the rig part `name`; `make` gets a point to build round
     const mover = (name, make) => rig.own(name, () => {
-      const o = slot(name);
+      const o = SLOT[name];
       make((dx, dy, dz) => [o[0] + dx, o[1] + dy, o[2] + dz], o);
       S.bake();
     });
     S.sun = B.norm([-0.18, 1, 0.22]);
-    const NOZZLE = [0, 0.3, -0.27];
-    const STAR = i => [REST[0] + 3 + i * 1.5, REST[1] + 4, REST[2]];
-    const BARS = 7;
     {
       const suit = { r: [43, 44, 27, 45] }, pack = { r: [41, 42, 43, 44] };
       const p = { tag: 'avatar', res: 0.04, whole: true };
@@ -386,8 +401,7 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
       pickups.forEach(({ id }, i) => S.box(STAR(i), [0.19, 0.19, 0.19], mats.glow, { tag: id, res: 0.055, whole: true }));
     }
     // the machine's beat: bars on the rhythm island that the rig stretches in time
-    const bar = i => [byId.rhythm.at[0] - 1.2 + i * 0.4, byId.rhythm.at[1] + TOP + 0.3, byId.rhythm.at[2] - 0.75];
-    for (let i = 0; i < BARS; i++) S.box([bar(i)[0], bar(i)[1] + 0.35, bar(i)[2]], [0.13, 0.35, 0.1], i % 2 ? mats.magenta : mats.cyan, { tag: `bar-${i}`, res: 0.05, whole: true });
+    for (let i = 0; i < BARS; i++) S.box([barAt(i)[0], barAt(i)[1] + 0.35, barAt(i)[2]], [0.13, 0.35, 0.1], i % 2 ? mats.magenta : mats.cyan, { tag: `bar-${i}`, res: 0.05, whole: true });
     S.bake();
 
     // jellyfish: a glowing bell, a frill, trailing arms
@@ -423,9 +437,8 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
       S.ball(at(size * 0.35, size * 0.2, size * 0.3), size * 0.14, mats.coal, { res: 0.05 });
     });
     // shooting stars: a head and a tail of loose dabs, lying along +x
-    const COMETS = 2;
     for (let i = 0; i < COMETS; i++) rig.own(`comet-${i}`, () => {
-      const o = slot(`comet-${i}`);
+      const o = SLOT[`comet-${i}`];
       B.iso(o[0], o[1], o[2], 0.5, P[45], 2, { em: true, nd: true });
       for (let k = 1; k < 16; k++) B.iso(o[0] - k * 0.75, o[1], o[2], 0.42 * (1 - k / 17), P[[45, 22, 22, 21, 32, 31, 31, 30][Math.min(7, k >> 1)]], 2, { em: true, nd: true });
     });
@@ -438,12 +451,21 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
       palName: 'Islands',
       look: { pixel: true }
     });
+    enliven(world, rig);
+    if (solid) world.solid = fieldOf(grids);
+    return world;
+  }
+
+  // Gives a finished world its life: the clock, the rig, and the one system that moves everything.
+  // `rig` has been told which splats belong to which part (by the bake, or from a saved copy) and is
+  // bound to the world here.
+  function enliven(world, rig) {
+    const M = K.M;
     world.isles = isles;
     world.taken = new Set(); // the stars collected so far; the page fills this in
     world.shower = false; // meteors come thick and fast once this is set
     world.spook = 0; // seconds the saucer keeps fleeing
     world.adrift = { jelly: JELLIES.map(p => [...p]), ufo: [0, 0, 0], rock: Array.from({ length: ROCKS }, () => [0, 0, 0]) };
-
     const spawn = isles[0];
     const actor = (world.actor = {
       p: [spawn.at[0] + spawn.spawn[0], spawn.at[1] + TOP, spawn.at[2] + spawn.spawn[1]], // feet
@@ -457,14 +479,11 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
 
     const stage = K.stage(world);
     rig.bind(stage);
+    // what a saved copy needs besides the splats themselves: the part each one belongs to
+    world.parts = { names: rig.names.slice(), of: rig.bid };
     const scale = s => [s, 0, 0, 0, s, 0, 0, 0, s];
     const HIDDEN = scale(1e-4);
     const TILT = M.mul(M.rot([1, 0, 0], 0.62), M.rot([0, 0, 1], Math.PI / 4)); // a cube stood on its corner
-    // the paths shooting stars take, far out and high: [start, direction, seconds between, phase]
-    const trails = [
-      [[-150, LIFT + 95, -120], B.norm([0.86, -0.22, 0.45]), 11, 0],
-      [[130, LIFT + 120, -140], B.norm([-0.72, -0.3, 0.62]), 17, 6]
-    ];
     let lap = 0;
 
     stage.add({
@@ -475,36 +494,36 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
         });
         for (let i = 0; i < BARS; i++) {
           const level = 0.35 + 0.65 * Math.abs(Math.sin(t * (3.1 + i * 0.37) + i * 1.7)) * (0.6 + 0.4 * Math.sin(t * 1.3 + i));
-          rig.set(`bar-${i}`, [1, 0, 0, 0, Math.max(0.2, level), 0, 0, 0, 1], bar(i), bar(i));
+          rig.set(`bar-${i}`, [1, 0, 0, 0, Math.max(0.2, level), 0, 0, 0, 1], barAt(i), barAt(i));
         }
 
         // jellyfish drift on slow loops, pulsing
         JELLIES.forEach((home, i) => {
           const p = [home[0] + 1.4 * Math.sin(t * 0.21 + i * 2), home[1] + 0.7 * Math.sin(t * 0.5 + i * 1.3), home[2] + 1.4 * Math.cos(t * 0.17 + i)];
           const beat = Math.sin(t * 2.1 + i * 1.7);
-          rig.set(`jelly-${i}`, M.mul(M.rot([0, 1, 0], t * 0.2 + i), M.stretch([0, 1, 0], 1 + 0.16 * beat, true)), slots[`jelly-${i}`], p);
+          rig.set(`jelly-${i}`, M.mul(M.rot([0, 1, 0], t * 0.2 + i), M.stretch([0, 1, 0], 1 + 0.16 * beat, true)), SLOT[`jelly-${i}`], p);
           world.adrift.jelly[i] = p;
         });
         // the saucer circles the islands, and bolts when it has been seen
         world.spook = Math.max(0, world.spook - dt);
         lap += dt * (world.spook > 0 ? 0.9 : 0.085);
         const ufo = [Math.cos(lap) * 36, LIFT + 11 + 2.5 * Math.sin(lap * 2.3) + (world.spook > 0 ? 6 * Math.sin(world.spook * 1.05) : 0), Math.sin(lap) * 30];
-        rig.set('ufo', M.mul(M.rot([0, 1, 0], t * 1.4), M.rot([1, 0, 0], 0.16 * Math.sin(t * 1.1))), slots.ufo, ufo);
+        rig.set('ufo', M.mul(M.rot([0, 1, 0], t * 1.4), M.rot([1, 0, 0], 0.16 * Math.sin(t * 1.1))), SLOT.ufo, ufo);
         world.adrift.ufo = ufo;
         // meteors tumble round on wide, slow orbits
         for (let i = 0; i < ROCKS; i++) {
           const a = t * (0.035 + 0.008 * i) + i * 1.3, d = 27 + 5 * (i % 3);
           const p = [Math.cos(a) * d, LIFT + 2 + 5 * Math.sin(a * 1.7 + i) + (i % 2 ? 6 : -3), Math.sin(a) * d * 1.1];
-          rig.set(`rock-${i}`, M.mul(M.rot(B.norm([1, 0.3 * i, 0.5]), t * (0.3 + 0.1 * i)), M.rot([0, 1, 0], t * 0.2)), slots[`rock-${i}`], p);
+          rig.set(`rock-${i}`, M.mul(M.rot(unit([1, 0.3 * i, 0.5]), t * (0.3 + 0.1 * i)), M.rot([0, 1, 0], t * 0.2)), SLOT[`rock-${i}`], p);
           world.adrift.rock[i] = p;
         }
         // shooting stars cross the sky and are gone
-        trails.forEach(([from, d, every, phase], i) => {
+        TRAILS.forEach(([from, d, every, phase], i) => {
           const period = world.shower ? every / 5 : every, u = ((t + phase) % period) / 3.2;
-          if (u > 1) { rig.set(`comet-${i}`, HIDDEN, slots[`comet-${i}`], from); return; }
+          if (u > 1) { rig.set(`comet-${i}`, HIDDEN, SLOT[`comet-${i}`], from); return; }
           // turn the tail, built along -x, to trail behind the direction of travel
-          const w = B.norm([-d[2], 0, d[0]]), v = [w[1] * d[2] - w[2] * d[1], w[2] * d[0] - w[0] * d[2], w[0] * d[1] - w[1] * d[0]];
-          rig.set(`comet-${i}`, [d[0], v[0], w[0], d[1], v[1], w[1], d[2], v[2], w[2]], slots[`comet-${i}`], from.map((value, k) => value + d[k] * u * 190));
+          const w = unit([-d[2], 0, d[0]]), v = [w[1] * d[2] - w[2] * d[1], w[2] * d[0] - w[0] * d[2], w[0] * d[1] - w[1] * d[0]];
+          rig.set(`comet-${i}`, [d[0], v[0], w[0], d[1], v[1], w[1], d[2], v[2], w[2]], SLOT[`comet-${i}`], from.map((value, k) => value + d[k] * u * 190));
         });
 
         const { p, face, lean, squash, thrust } = actor;
@@ -515,11 +534,14 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
         rig.set('flame', thrust > 0.02 ? M.mul(turn, scale(burn)) : HIDDEN, [REST[0] + NOZZLE[0], REST[1] + NOZZLE[1], REST[2] + NOZZLE[2]],
           [p[0] + nozzle[0], p[1] + nozzle[1] * squash, p[2] + nozzle[2]]);
 
-        // a blob of shadow on whatever island is underneath, smaller the higher the astronaut is
-        let ground = -Infinity;
-        for (const isle of isles)
-          if (Math.hypot(p[0] - isle.at[0], p[2] - isle.at[2]) < isle.r * 0.97 && isle.at[1] + TOP <= p[1] + 0.2)
-            ground = Math.max(ground, isle.at[1] + TOP);
+        // a blob of shadow on whatever is underneath (a roof, a treetop, the ground), smaller the
+        // higher the astronaut is. Without the controller's solid field (a render from the CLI) the
+        // islands' flat tops stand in for it.
+        let ground = world.solid ? world.solid.floor(p[0], p[2], p[1] + 0.12, 14, 0.1) : -Infinity;
+        if (!world.solid)
+          for (const isle of isles)
+            if (Math.hypot(p[0] - isle.at[0], p[2] - isle.at[2]) < isle.r * 0.97 && isle.at[1] + TOP <= p[1] + 0.2)
+              ground = Math.max(ground, isle.at[1] + TOP);
         const height = p[1] - ground;
         rig.set('shadow', height < 12 ? scale(Math.max(0.35, 1 - height * 0.07)) : HIDDEN, [REST[0], REST[1] - 0.585, REST[2]],
           [p[0], ground + 0.03, p[2]]);
@@ -530,13 +552,27 @@ export default ({ makeBuilder, makeSculpt, KIT: K }) => {
     return world;
   }
 
+  // A world brought back from a saved copy (see src/ink/world/pack.mjs) instead of being built: the
+  // splats arrive already baked, so all that is left is to tell the rig its parts and start the clock.
+  function revive({ world, parts, solid }) {
+    const rig = K.rig({ count: () => world.count }, {});
+    const members = parts.names.map(() => []);
+    for (let i = 0; i < world.count; i++) if (parts.of[i]) members[parts.of[i]].push(i);
+    parts.names.forEach((name, part) => { if (part) rig.assign(name, members[part]); });
+    enliven(world, rig);
+    // what is solid was worked out at the bake too
+    if (solid) world.solid = fieldOf(solid.grids, solid.cell);
+    return world;
+  }
+
   return {
     id: 'islands',
     name: 'Floating islands',
     seed: 23,
     assemble,
-    build(seed) {
-      const steps = assemble(seed);
+    revive,
+    build(seed, options) {
+      const steps = assemble(seed, options);
       for (;;) {
         const step = steps.next();
         if (step.done) return step.value;

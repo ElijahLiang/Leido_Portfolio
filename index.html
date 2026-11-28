@@ -2,43 +2,68 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Leido 的作品集岛群：操控宇航员在星系上空的浮空岛之间飞行，每座岛是一个项目，岛上藏着它的设计案和 demo。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Leido 的作品集岛群：操控宇航员在星空里的浮空岛之间飞行，每座岛是一个项目，岛上藏着它的设计案和 demo。" />
   <meta name="theme-color" content="#070914" />
   <title>Leido — 游戏设计与创意开发</title>
 </head>
 <body class="loading">
-  <canvas id="view" tabindex="0" aria-label="浮空岛群：用方向键或 WASD 移动宇航员，空格喷气飞行，走近设计案或 demo 按 E 打开"></canvas>
+  <canvas id="view" tabindex="0" aria-label="浮空岛群：用方向键或 WASD 移动宇航员，空格喷气飞行，走近设计案或 demo 按 E 打开；触屏上左半屏是摇杆，右下是喷气键，也可以直接点要去的地方"></canvas>
 
+  <!-- The heads-up display. Little of it stays: a wordmark, two tallies, one button for the star
+       map. Everything else comes when it is needed and goes when it is not. -->
   <header id="brand">
     <h1>Leido<span>.</span></h1>
-    <p>game designer &amp; creative developer</p>
-    <p id="stars" aria-label="已收集的星星"></p>
-    <p id="eggs" aria-label="已发现的彩蛋" hidden></p>
+    <p class="tagline">game designer &amp; creative developer</p>
+    <p id="tally">
+      <span id="stars" aria-label="已收集的星星"></span>
+      <span id="eggs" aria-label="已发现的彩蛋" hidden></span>
+    </p>
   </header>
 
-  <nav id="isles" aria-label="岛屿"></nav>
+  <!-- The star map: the camera pulls back and each island wears its name. -->
+  <button id="map" class="key px" type="button" aria-pressed="false" aria-label="星图：看所有岛屿，点一座飞过去"></button>
+  <button id="sound" class="key px" type="button" aria-pressed="true" aria-label="声音"></button>
+  <div id="labels" hidden></div>
 
+  <!-- What just happened, said once and gone: the island landed on, a thing found. -->
   <p id="banner" role="status" hidden></p>
-  <p id="prompt" hidden></p>
-  <div id="fuel" aria-hidden="true" hidden><i></i></div>
   <p id="toast" role="status" hidden></p>
 
+  <!-- What the thing in front of the astronaut does. -->
+  <button id="prompt" class="px" type="button" hidden></button>
+  <div id="fuel" aria-hidden="true" hidden><i></i></div>
+
+  <!-- Touch: the left of the screen is a stick that appears under the thumb; the jet sits under the
+       other one and shows the fuel left. Shown once a finger is seen. -->
+  <div id="pad" hidden>
+    <div id="zone" role="application" aria-label="移动摇杆"><div id="stick"><b class="px"></b><i class="px"></i></div></div>
+    <button id="jet" class="key px" type="button" aria-label="喷气背包，按住飞行"></button>
+  </div>
+
+  <!-- How to play, shown at the start and then out of the way. -->
+  <div id="coach" hidden></div>
   <footer id="help">
-    <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
-    <span class="keys"><kbd>空格</kbd> 喷气背包</span>
-    <span class="keys"><kbd>E</kbd> 互动</span>
-    <span class="touch">点岛屿或道具，宇航员会自己过去</span>
-    <span class="goal">✦ 飞过星星就能收集</span>
-    <button id="overview" type="button" aria-pressed="false"><kbd>M</kbd> 总览</button>
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+    <span><kbd>空格</kbd> 喷气</span>
+    <span><kbd>E</kbd> 互动</span>
+    <span><kbd>M</kbd> 星图</span>
   </footer>
 
   <!-- The book or the screen a prop opens. -->
   <div id="sheet" role="dialog" aria-modal="true" hidden></div>
 
+  <!-- Waiting, as a small scene: the astronaut climbs through falling stars toward an island, and
+       how far it has climbed is how much has loaded. -->
   <div id="loader" role="status">
-    <p id="loader-label">正在搭建岛屿…</p>
-    <div class="bar"><i id="loader-bar"></i></div>
+    <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="climb" aria-hidden="true">
+      <div id="loader-isle"></div>
+      <div class="trail"></div>
+      <div id="loader-pilot"><span></span><span class="jet"></span></div>
+    </div>
+    <h1>Leido<span>.</span></h1>
+    <p><span id="loader-label">正在出发</span><b id="loader-count">0%</b></p>
   </div>
 
   <!-- Shown when the world cannot run (no WebGL 2): the projects as plain links. -->
