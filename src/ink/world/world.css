@@ -237,6 +237,7 @@ body:not(.loading) #loader { opacity: 0; pointer-events: none; }
 
 #fallback { position: fixed; inset: 0; z-index: 40; overflow: auto; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 40px 20px; background: var(--space); }
 #fallback p { max-width: 34em; text-align: center; color: #d0cffa; font-size: 14px; }
+#fallback p small { display: block; margin-top: 8px; font-size: 10.5px; color: #8d8bb8; word-break: break-word; }
 #fallback ul { list-style: none; display: grid; gap: 10px; width: min(520px, 100%); }
 #fallback a { display: block; padding: 10px 16px; color: var(--ink); background: var(--paper); text-decoration: none; box-shadow: 0 0 0 2px var(--ink), 4px 4px 0 2px #0008; }
 #fallback a small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--sand); }

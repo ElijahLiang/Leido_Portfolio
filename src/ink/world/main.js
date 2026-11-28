@@ -94,8 +94,17 @@ async function download(url, onShare) {
   return file
 }
 
+// What the device's graphics chip calls itself, printed small under a failure so a visitor's
+// screenshot says which phone could not draw the world.
+function gpuName() {
+  try {
+    const gl = canvas.getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info')
+    return (info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER)) || 'unknown GPU'
+  } catch { return 'unknown GPU' }
+}
+
 function fallback(reason) {
-  $('fallback-reason').textContent = reason
+  $('fallback-reason').replaceChildren(reason, h('small', { textContent: `${gpuName()} · ${navigator.userAgent}` }))
   $('fallback-list').replaceChildren(...Object.values(projectOf).map(project =>
     h('li', {}, h('a', { href: project.link }, project.title, h('small', { textContent: project.subtitle })))))
   $('fallback').hidden = false
@@ -682,9 +691,53 @@ async function start() {
     zoom = Math.max(FOLLOW.near, Math.min(FOLLOW.far, zoom * Math.exp(event.deltaY * 0.001)))
   }, { passive: false })
 
+  // ---- when this device cannot draw the world: rather than leave a black screen behind the buttons,
+  // stop and show the list of projects, with the reason. Three ways it shows: drawing throws, the
+  // phone takes the graphics context back (out of memory) and never returns it, or frames come out
+  // blank — a single flat colour, which a sky full of stars and islands never is.
+  let broken = false, failures = 0, drawn = 0, blanks = 0
+  const gl = canvas.getContext('webgl2')
+  function giveUp(reason) {
+    if (broken) return
+    broken = true
+    audio.sleep(true)
+    fallback(`${reason}换一台电脑或别的浏览器可以看到岛群；下面是全部项目：`)
+  }
+  canvas.addEventListener('webglcontextlost', () => setTimeout(() => {
+    if (gl.isContextLost()) giveUp('这台设备的显卡把画面收回了（多半是显存不够）。')
+  }, 3000))
+  function blank() {
+    const width = gl.drawingBufferWidth, height = gl.drawingBufferHeight, pixels = new Uint8Array(width * height * 4)
+    const read = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), pack = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, read)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pack)
+    const colours = new Set()
+    for (let i = 0; i < pixels.length && colours.size < 4; i += 4 * 97) colours.add(pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2])
+    return colours.size < 4
+  }
+  function draw(options) {
+    try {
+      renderer.render(world, options)
+      failures = 0
+    } catch (error) {
+      console.error(error)
+      if (++failures >= 3) giveUp(`这台设备没能画出岛群（${error.message}）。`)
+      return
+    }
+    // look at three early frames; all three blank means nothing is being drawn
+    if (++drawn === 20 || drawn === 50 || drawn === 90) {
+      if (blank()) blanks++
+      if (drawn === 90 && blanks === 3) giveUp('这台设备画出来的岛群是一片空白（显卡不支持其中的某项功能）。')
+    }
+  }
+
   // ---- the frame
   let last, elapsed = 0, frames = 0, stamp, fps = 0, shownTank, strides = 0
   function frame(now) {
+    if (broken) return
     requestAnimationFrame(frame)
     const dt = last === undefined ? 0 : Math.min(0.05, (now - last) / 1000)
     last = now
@@ -738,7 +791,7 @@ async function start() {
     camera.yaw = look.yaw
     // on an upright screen the map looks almost straight down, so the islands spread up the screen instead of across it
     camera.pitch += ((overview ? (upright() > 1.3 ? 1.02 : 0.6) : look.pitch) - camera.pitch) * pull
-    renderer.render(world, { width: art.width, height: art.height, time: elapsed, camera, changedRows })
+    draw({ width: art.width, height: art.height, time: elapsed, camera, changedRows })
     if (overview) pinLabels()
     audio.follow({ thrust: world.actor.thrust, air: player.state.on ? 0 : Math.hypot(...player.state.v) })
 
