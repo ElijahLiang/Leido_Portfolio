@@ -6,6 +6,18 @@
   <meta name="description" content="Leido 的作品集岛群：操控宇航员在星空里的浮空岛之间飞行，每座岛是一个项目，岛上藏着它的设计案和 demo。" />
   <meta name="theme-color" content="#070914" />
   <title>Leido — 游戏设计与创意开发</title>
+  <!-- The world file is most of the wait, so it is asked for now rather than once the page's script
+       has arrived and run. It picks the file the way start() in src/ink/world/boot.js does, and that
+       fetch() is handed this download (same URL, same CORS mode: hence crossorigin). -->
+  <script>
+    (() => {
+      const asked = new URLSearchParams(location.search).get('quality')
+      const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820
+      const quality = asked === 'lite' || asked === 'full' ? asked : phone ? 'lite' : 'full'
+      const version = quality === 'lite' ? '%VITE_WORLD_LITE%' : '%VITE_WORLD_FULL%'
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: '%BASE_URL%world/islands-' + quality + '.bin' + version }))
+    })()
+  </script>
 </head>
 <body class="loading">
   <canvas id="view" tabindex="0" aria-label="浮空岛群：用方向键或 WASD 移动宇航员，空格喷气飞行，走近设计案或 demo 按 E 打开；触屏上左半屏是摇杆，右下是喷气键，也可以直接点要去的地方"></canvas>
@@ -64,15 +76,58 @@
     </div>
     <h1>Leido<span>.</span></h1>
     <p><span id="loader-label">正在出发</span><b id="loader-count">0%</b></p>
+    <small id="loader-bytes" aria-hidden="true"></small>
+    <button id="loader-skip" type="button" hidden>先看作品列表 →</button>
   </div>
 
-  <!-- Shown when the world cannot run (no WebGL 2): the projects as plain links. -->
+  <!-- Shown when the world cannot run here, or the visitor would rather not wait: the projects as plain
+       links. The list is written out so that it works even when the world's code never arrives. -->
   <main id="fallback" hidden>
     <h1>Leido<span>.</span></h1>
     <p id="fallback-reason"></p>
-    <ul id="fallback-list"></ul>
+    <ul id="fallback-list">
+      <li><a href="%BASE_URL%sky-studio.html">记忆的回声</a></li>
+      <li><a href="%BASE_URL%lost-light.html">丢失的光明</a></li>
+      <li><a href="%BASE_URL%tide-echo.html">上岸</a></li>
+      <li><a href="%BASE_URL%rhythm-game-demo.html">智械驯服专家</a></li>
+      <li><a href="%BASE_URL%ai-agent-game.html">AI 叙事玩法研究</a></li>
+      <li><a href="%BASE_URL%embodied-intelligence.html">鸿山博物馆 · 虚拟讲解员</a></li>
+    </ul>
   </main>
 
-  <script type="module" src="/src/ink/world/main.js"></script>
+  <!-- Before any module, in the plainest script there is: what the world needs that older browsers
+       lack (Object.hasOwn: Safari 15.4, Chrome 93), and a way to the projects that works while the
+       world's own code is still on its way, or when it cannot run here at all (a browser too old to
+       read it never says so: the page would sit at 0% for ever). -->
+  <script>
+    (function () {
+      if (!Object.hasOwn) Object.defineProperty(Object, 'hasOwn', { configurable: true, writable: true, value: function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) } })
+      var skip = document.getElementById('loader-skip')
+      function list(reason) {
+        if (!document.body.classList.contains('loading')) return // the world is already running
+        window.inkGaveUp = true
+        if (window.inkGiveUp) return window.inkGiveUp() // the world's code is here: it stops the download and lists the projects in full
+        document.getElementById('fallback-reason').textContent = reason || '岛群还在路上。下面是全部项目；想看岛群时刷新这一页就好：'
+        document.getElementById('fallback').hidden = false
+        document.getElementById('loader').hidden = true
+        document.body.classList.remove('loading')
+        // nothing of the world is needed now: stop what is still downloading for it (the list is plain HTML)
+        if (window.stop) window.stop()
+      }
+      skip.onclick = function () { list() }
+      // eight seconds after the page was asked for (this script itself waits for the stylesheets)
+      setTimeout(function () { if (document.body.classList.contains('loading')) skip.hidden = false }, Math.max(0, 8000 - performance.now()))
+      window.addEventListener('error', function (event) {
+        if (event.error instanceof SyntaxError) list('这个浏览器太旧，岛群无法运行。下面是全部项目：')
+      })
+      // the world's first script could not be fetched at all (a dropped line, an error page in its place):
+      // that error stays on the script element, so it is caught on its way down
+      window.addEventListener('error', function (event) {
+        var target = event.target
+        if (target && target.tagName === 'SCRIPT') list('岛群的代码没能下载下来。下面是全部项目；想看岛群时刷新这一页就好：')
+      }, true)
+    })()
+  </script>
+  <script type="module" src="/src/ink/world/boot.js"></script>
 </body>
 </html>

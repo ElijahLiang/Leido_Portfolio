@@ -51,6 +51,9 @@ kbd {
 #view { position: fixed; left: 50%; top: 50%; translate: -50% -50%; display: block; image-rendering: pixelated; touch-action: none; cursor: grab; outline: none; }
 #view.dragging { cursor: grabbing; }
 body.loading #view { visibility: hidden; }
+/* The key help is the only text in the book face behind the loader, and laying it out would send for
+   six of the face's subsets (some 270 KB) while the world itself is still on its way. */
+body.loading #help { display: none; }
 
 /* a corner cut in two pixel steps of --c: the nearest a square gets to round here */
 .px {
@@ -233,7 +236,11 @@ body.touch #prompt kbd, body.touch #prompt b { display: none; }
 #loader h1 { position: relative; font-size: 38px; }
 #loader p { position: relative; display: flex; gap: 12px; align-items: baseline; font: 11px/1.4 var(--mono); letter-spacing: .14em; color: var(--lilac); }
 #loader p b { color: var(--glow); }
-body:not(.loading) #loader { opacity: 0; pointer-events: none; }
+body:not(.loading) #loader { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+#loader-bytes { position: relative; min-height: 1.4em; font: 10.5px/1.4 var(--mono); letter-spacing: .1em; color: #8d8bb8; }
+#loader-skip, #fallback .retry { position: relative; padding: 8px 14px; font-family: inherit; font-size: 13px; line-height: 1.2; color: var(--ink); background: var(--paper); border: 0; box-shadow: 0 0 0 2px var(--ink), 3px 3px 0 2px #0008; cursor: pointer; }
+#loader-skip[hidden] { display: none; }
+#fallback .retry { display: block; margin: 12px auto 0; }
 
 #fallback { position: fixed; inset: 0; z-index: 40; overflow: auto; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 40px 20px; background: var(--space); }
 #fallback p { max-width: 34em; text-align: center; color: #d0cffa; font-size: 14px; }

@@ -1,18 +1,14 @@
-// The homepage world: bakes the islands, runs the astronaut, follows it with the camera, and opens
-// the book or the screen behind whichever prop it walks up to.
-import 'lxgw-wenkai-screen-webfont/lxgwwenkaigbscreen.css'
-import '@fontsource/instrument-serif/latin-400.css'
-import './world.css'
+// The homepage world: runs the astronaut, follows it with the camera, and opens the book or the
+// screen behind whichever prop it walks up to. boot.js shows the wait and fetches what this needs.
 import { createRenderer } from '@shapeshift-labs/ink-studio/src/webgl/renderer.mjs'
 import { makeCamera } from '@shapeshift-labs/ink-studio/src/webgl/view.mjs'
 import { splatScreenRays } from '@shapeshift-labs/ink-studio/src/webgl/splat-screen-ray.mjs'
 import islands, { centre, groupOf, isles, majors, pickups, terrain } from '../scenes/islands.mjs'
 import { createPlayer } from './player.mjs'
 import { about, contact, projectOf, propNames } from './content.js'
-import { icon, sprite } from './icons.js'
+import { icon } from './icons.js'
 import { inflate, unpack } from './pack.mjs'
 import { createAudio } from './audio.js'
-import { BASE } from '../../base.js'
 
 const $ = id => document.getElementById(id)
 const h = (tag, props = {}, ...children) => {
@@ -36,9 +32,11 @@ const SECRETS = {
 const REACH = 0.85 // how close the astronaut has to pass to a star to collect it
 const NEAR = 1.35 // how close it has to stand to a prop to use it
 const recall = key => { try { return JSON.parse(sessionStorage.getItem(key) ?? '[]') } catch { return [] } }
-// a finger is the main pointer, and the screen is phone-sized
+// Some in-app browsers turn storage off, and then even touching sessionStorage throws: the world
+// runs without remembering anything rather than not at all.
+const keep = (key, value) => { try { sessionStorage.setItem(key, value) } catch { /* not remembered */ } }
+// a finger is the main pointer
 const COARSE = matchMedia('(pointer: coarse)').matches
-const PHONE = COARSE && Math.min(screen.width, screen.height) < 820
 
 // Screen pixels per art pixel is always a whole number, so the picture stays crisp.
 const ART_WIDTH = 400
@@ -52,100 +50,42 @@ function fit() {
   canvas.style.height = `${art.height * art.scale}px`
 }
 
-// Safari zooms the page on a pinch or a double tap whatever the viewport tag says, and a zoomed
-// page leaves the controls off screen. Stop it here, from the first moment (the wait is when idle
-// fingers do it), everywhere but inside a sheet, whose text may scroll.
-for (const type of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(type, event => event.preventDefault(), { passive: false })
-document.addEventListener('touchmove', event => {
-  if (event.touches.length > 1 || !event.target.closest?.('#sheet, #fallback')) event.preventDefault()
-}, { passive: false })
-document.addEventListener('dblclick', event => event.preventDefault())
-
-// ---- waiting: the astronaut climbs toward an island, and how high it is says how much has loaded
-$('loader-isle').append(sprite('island', 4))
-$('loader-pilot').firstElementChild.append(sprite('astronaut', 4))
-$('loader-pilot').lastElementChild.append(sprite('flame', 4))
-const STAGES = ['正在出发', '穿过星河', '给星星通电', '把瀑布拧开', '叫醒水母', '擦亮龙的眼睛', '就要到了']
-let climbed = 0
-function climb(share) {
-  climbed = Math.max(climbed, Math.min(1, share)) // never slips back
-  $('loader').style.setProperty('--p', climbed.toFixed(3))
-  $('loader-label').textContent = STAGES[Math.min(STAGES.length - 1, Math.floor(climbed * STAGES.length))]
-  $('loader-count').textContent = `${Math.round(climbed * 100)}%`
-}
-// a file, with word of how much of it has arrived
-async function download(url, onShare) {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`${url}: ${response.status}`)
-  const total = +response.headers.get('content-length') || 0
-  if (!response.body || !total) return new Uint8Array(await response.arrayBuffer())
-  const chunks = []
-  let got = 0
-  for (const reader = response.body.getReader(); ;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    chunks.push(value)
-    got += value.length
-    onShare(Math.min(1, got / total))
-  }
-  const file = new Uint8Array(got)
-  let at = 0
-  for (const chunk of chunks) { file.set(chunk, at); at += chunk.length }
-  return file
-}
-
-// What the device's graphics chip calls itself, printed small under a failure so a visitor's
-// screenshot says which phone could not draw the world.
-function gpuName() {
-  try {
-    const gl = canvas.getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info')
-    return (info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER)) || 'unknown GPU'
-  } catch { return 'unknown GPU' }
-}
-
-function fallback(reason) {
-  $('fallback-reason').replaceChildren(reason, h('small', { textContent: `${gpuName()} · ${navigator.userAgent}` }))
-  $('fallback-list').replaceChildren(...Object.values(projectOf).map(project =>
-    h('li', {}, h('a', { href: project.link }, project.title, h('small', { textContent: project.subtitle })))))
-  $('fallback').hidden = false
-  for (const id of ['view', 'brand', 'map', 'sound', 'labels', 'pad', 'coach', 'help', 'loader']) $(id).hidden = true
-  document.body.classList.remove('loading')
-}
-
-async function start() {
-  if (!document.createElement('canvas').getContext('webgl2')) {
-    fallback('这个浏览器不支持 WebGL 2，岛群无法运行。下面是全部项目：')
-    return
-  }
-  // a phone gets the same world from fewer splats (?quality=full or ?quality=lite overrides the guess)
-  const asked = new URLSearchParams(location.search).get('quality')
-  const quality = asked === 'lite' || asked === 'full' ? asked : PHONE ? 'lite' : 'full'
-  // The world was baked when the site was built (scripts/bake-world.mjs); it and the toolkit that
-  // draws it are fetched together. The download is most of the wait, so it drives the climb.
-  const [kit, saved] = await Promise.all([
-    import('virtual:ink-toolkit'),
-    download(`${BASE}world/islands-${quality}.bin`, share => climb(0.05 + 0.8 * share)).catch(error => { console.warn('No baked world to download; it will be built here instead.', error) })
-  ])
-  climb(0.9)
-  const scene = islands(kit)
-  let world
-  if (saved && 'DecompressionStream' in window)
+// Runs the world once boot.js has the toolkit (the part that shows a baked world) and the baked file.
+// `missed` is why the file did not come, when it did not.
+export async function run({ kit, saved, missed, quality, coarse, climb, fallback, signal }) {
+  let scene = islands(kit), world
+  if (saved)
     try {
+      climb(0.9, '正在展开岛群')
       world = scene.revive(await unpack(saved, kit.KIT, inflate))
     } catch (error) {
-      console.warn('The baked world could not be read; it will be built here instead.', error)
+      console.warn('The baked world could not be read.', error)
+      missed = error
     }
+  // A phone never sculpts the world itself: half a minute or more of a frozen page, if it does not run
+  // out of memory first. It shows the projects instead, and offers to try again.
+  if (!world && coarse) {
+    fallback(`岛群的数据没能读出来（${missed?.message}）。下面是全部项目：`, { retry: '再试一次' })
+    return
+  }
   if (!world) {
-    // the slow way, kept for when the baked file is missing or the browser cannot unzip it: sculpt
-    // the islands here, a piece at a time so the climb can move between pieces
+    // The slow way, for a computer when the baked file is missing or unreadable: sculpt the islands
+    // here with the whole toolkit, a piece at a time, the climb moving and saying so.
+    console.warn('No baked world; it is built here instead.', missed)
+    climb(0.9, '在这台电脑上搭建岛屿')
+    kit = await import('virtual:ink-toolkit')
+    if (signal?.aborted) return
+    scene = islands(kit)
     const steps = scene.assemble(scene.seed, { coarse: quality === 'lite' ? 1.3 : 1, solid: true }), pieces = isles.filter(isle => !isle.parent).length + 2
     for (let done = 0; ; done++) {
+      if (signal?.aborted) return // the visitor went to the list: stop after the piece in hand
       const step = steps.next()
       if (step.done) { world = step.value; break }
-      climb(0.1 + 0.9 * done / pieces)
-      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)))
+      climb(0.9 + 0.09 * done / pieces, '在这台电脑上搭建岛屿')
+      await new Promise(resolve => setTimeout(resolve, 16))
     }
   }
+  if (signal?.aborted) return
   climb(1)
   const stage = world.anim
   const renderer = createRenderer(canvas, { toolkit: { KIT: kit.KIT, PixelLook: kit.PixelLook } })
@@ -155,7 +95,7 @@ async function start() {
   for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => audio.unlock(), { capture: true, passive: true })
   document.addEventListener('visibilitychange', () => audio.sleep(document.hidden))
 
-  const remembered = sessionStorage.getItem(REMEMBER)
+  const remembered = (() => { try { return sessionStorage.getItem(REMEMBER) } catch { return null } })()
   const player = createPlayer(world, isles.some(isle => isle.id === remembered) ? remembered : 'home')
   stage.update(0, 0)
   const byId = Object.fromEntries(isles.map(isle => [isle.id, isle]))
@@ -270,7 +210,7 @@ async function start() {
   function discover(egg) {
     if (eggs.has(egg)) return false
     eggs.add(egg)
-    sessionStorage.setItem(EGGS, JSON.stringify([...eggs]))
+    keep(EGGS, JSON.stringify([...eggs]))
     countEggs()
     flash(eggTally)
     sfx.egg(egg === 'jelly' ? 0.55 : 0)
@@ -316,7 +256,7 @@ async function start() {
   // ---- the sheet a prop opens
   let open // { isle, prop, turn(step) } while a sheet is up
   function leave(id, href) {
-    sessionStorage.setItem(REMEMBER, id)
+    keep(REMEMBER, id)
     document.body.classList.add('leaving')
     setTimeout(() => { location.href = href }, 260)
   }
@@ -408,7 +348,7 @@ async function start() {
     letGo()
     pending = undefined
     seen.add(`${groupOf(isle)}:${prop.kind}`)
-    sessionStorage.setItem(SEEN, JSON.stringify([...seen]))
+    keep(SEEN, JSON.stringify([...seen]))
     mark()
     node.querySelector('.close').focus({ preventScroll: true })
   }
@@ -458,7 +398,7 @@ async function start() {
     for (const star of pickups) {
       if (world.taken.has(star.id) || Math.hypot(star.at[0] - p[0], star.at[1] - p[1] - 0.45, star.at[2] - p[2]) > REACH) continue
       world.taken.add(star.id)
-      sessionStorage.setItem(STARS, JSON.stringify([...world.taken]))
+      keep(STARS, JSON.stringify([...world.taken]))
       countStars()
       flash(starTally)
       sfx.star(world.taken.size)
@@ -816,6 +756,9 @@ async function start() {
   // coming back from a detail page the browser may restore this page as it was left: put the sheet away
   window.addEventListener('pageshow', () => { document.body.classList.remove('leaving'); shut() })
   document.body.classList.remove('loading')
+  // the loader only fades: take it out of the tab order and away from screen readers, skip button and all
+  $('loader-skip').hidden = true
+  $('loader').inert = true
   canvas.focus({ preventScroll: true })
   announce(player.state.on)
   requestAnimationFrame(frame)
@@ -826,8 +769,3 @@ async function start() {
     get fps() { return fps }, get overview() { return overview }, get open() { return open && `${groupOf(open.isle)}:${open.prop.kind}` },
   }
 }
-
-start().catch(error => {
-  console.error(error)
-  fallback(`岛群没能启动（${error.message}）。下面是全部项目：`)
-})
