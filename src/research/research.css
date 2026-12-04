@@ -748,10 +748,6 @@
 .research-dock {
   position: fixed;
   z-index: 30;
-  /* centred from left: 50%, so it must be told its own width or its labels wrap on a phone */
-  width: max-content;
-  max-width: calc(100vw - 20px);
-  white-space: nowrap;
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);

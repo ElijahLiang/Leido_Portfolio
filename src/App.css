@@ -4,7 +4,7 @@
    picks the chapter's paper and ink. The palette switches at once (one restyle);
    the paper still washes from page to page because each chapter's backdrop
    carries its own colour and cross-fades on the compositor. Line work is always warm ink, never
-   black; depth comes from overlapping flat planes, not shadows.
+   black; depth comes from overlapping flat planes and hard ink offsets, like stacked cut paper.
    ========================================================================== */
 
 :root {
@@ -12,7 +12,7 @@
   --bg: #f5ecd7;
   --fg: #3d2f2b;
   --muted: #7a6558;
-  --accent: #cf6e52;
+  --accent: #d65a37;
   --card: #fbf5e8;
   --ink: #3d2f2b;
   --cream: #fbf5e8;
@@ -25,7 +25,7 @@
   --lilac: #b6a4d0;
   --on-accent: #fbf5e8;
   --line: color-mix(in srgb, var(--fg) 22%, transparent);
-  --soft-shadow: color-mix(in srgb, var(--accent) 26%, transparent);
+  --soft-shadow: color-mix(in srgb, var(--ink) 82%, transparent);
   --font-body: 'LXGW WenKai Screen', 'Kaiti SC', 'STKaiti', 'PingFang SC', 'Microsoft YaHei', serif;
   --font-sans: var(--font-body);
   --font-serif: 'Instrument Serif', 'LXGW WenKai Screen', 'Songti SC', Georgia, serif;
@@ -35,15 +35,13 @@
 }
 
 /* Chapter I — morning meadow: cream paper, terracotta */
-:root[data-world="meadow"] { --bg: #f5ecd7; --fg: #3d2f2b; --muted: #7a6558; --accent: #cf6e52; --card: #fbf5e8; color-scheme: light; }
+:root[data-world="meadow"] { --bg: #f5ecd7; --fg: #3d2f2b; --muted: #7a6558; --accent: #d65a37; --card: #fbf5e8; color-scheme: light; }
 /* Chapter II — the story fair: apricot paper, raspberry ribbon */
-:root[data-world="fair"] { --bg: #f4dcc0; --fg: #43302b; --muted: #81604e; --accent: #b5536b; --card: #fcf3e6; color-scheme: light; }
+:root[data-world="fair"] { --bg: #f6d6b2; --fg: #43302b; --muted: #81604e; --accent: #c23d5f; --card: #fcf3e6; color-scheme: light; }
 /* Chapter III — the quiet museum: sage paper, cinnabar seal */
-:root[data-world="museum"] { --bg: #e3e6d1; --fg: #2f3a2e; --muted: #5d6b5a; --accent: #a8432f; --card: #f7f6ec; color-scheme: light; }
+:root[data-world="museum"] { --bg: #e3e6d1; --fg: #2f3a2e; --muted: #5d6b5a; --accent: #b63a22; --card: #f7f6ec; color-scheme: light; }
 /* Chapter IV — the night post: indigo sky, lamplight gold */
-/* The island world's night sky, for pages reached from it (the research notes). */
-:root[data-world="space"] { --bg: #0f1a19; --fg: #f7ecc4; --muted: #a9c1a6; --accent: #c9e37a; --card: #1e3d33; --ink: #6b5a7a; --on-accent: #0f1a19; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Cg fill='%23fff6d6'%3E%3Crect x='22' y='31' width='2' height='2'/%3E%3Crect x='171' y='58' width='2' height='2' opacity='.7'/%3E%3Crect x='96' y='142' width='2' height='2' opacity='.5'/%3E%3Crect x='208' y='197' width='2' height='2'/%3E%3C/g%3E%3Crect x='131' y='17' width='2' height='2' fill='%239a98ec'/%3E%3Crect x='49' y='188' width='2' height='2' fill='%237fd0cc' opacity='.8'/%3E%3Crect x='226' y='112' width='2' height='2' fill='%23ffe08a' opacity='.8'/%3E%3C/svg%3E"); color-scheme: dark; }
-:root[data-world="night"] { --bg: #2b3454; --fg: #f5ecd7; --muted: #b8bdd8; --accent: #e8bb5e; --card: #36406a; --on-accent: #2b3454; color-scheme: dark; }
+:root[data-world="night"] { --bg: #2b3454; --fg: #f5ecd7; --muted: #b8bdd8; --accent: #e8bb5e; --card: #36406a; --on-accent: #2b3454; --soft-shadow: #12172bcc; color-scheme: dark; }
 
 html {
   scrollbar-gutter: stable;
@@ -424,10 +422,10 @@ em {
 }
 
 .gallery-intro h1 {
-  font-size: clamp(40px, 6vw, 82px);
+  font-size: clamp(44px, 6.6vw, 96px);
   font-weight: 400;
-  line-height: 1.25;
-  margin: 22px 0 26px;
+  line-height: 1.18;
+  margin: 22px 0 30px;
 }
 
 .gallery-intro h1 em {
@@ -435,6 +433,7 @@ em {
   color: var(--accent);
   font-size: 1.15em;
   white-space: nowrap;
+  text-shadow: .035em .04em 0 var(--ink);
 }
 
 .gallery-intro h1 em::after {
@@ -456,10 +455,101 @@ em {
 
 .gallery-sprig {
   position: absolute;
-  right: 5.5%;
+  right: 2%;
   top: 110px;
-  width: clamp(120px, 18vw, 230px);
+  width: clamp(110px, 13vw, 190px);
 }
+
+/* The newest work, set as one big spread on a dark teal band with scalloped edges */
+.headliner {
+  --band: #23565a;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  padding: 72px max(5.5%, calc((100% - 1200px) / 2 + 66px)) 84px;
+  margin: 0 0 64px;
+  color: var(--cream);
+  background-color: var(--band);
+  background-image: var(--grain);
+}
+.headliner::before, .headliner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: radial-gradient(circle at 12px 12px, var(--band) 11.5px, transparent 12px) 0 0 / 24px 12px repeat-x;
+}
+.headliner::before { top: -11px; }
+.headliner::after { bottom: -11px; rotate: 180deg; }
+
+.headliner-art {
+  position: relative;
+  display: block;
+  rotate: -1.5deg;
+  transition: rotate .5s var(--ease-out), translate .5s var(--ease-out);
+}
+.headliner-art:hover, .headliner-art:focus-visible { rotate: 0deg; translate: 0 -6px; }
+.headliner-art img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 62% 40%;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 0 0 0 10px var(--cream), 0 0 0 12px var(--ink), 14px 16px 0 12px #0f2a2c;
+}
+.headliner-stamp {
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: var(--cream);
+  background: #d65a37;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  outline: 2px dashed var(--cream);
+  outline-offset: -9px;
+  rotate: -14deg;
+}
+
+.headliner-kicker { font: italic 17px var(--font-serif); letter-spacing: 1.5px; color: var(--honey); }
+.headliner h2 {
+  margin: 10px 0 22px;
+  font: 400 clamp(52px, 6.8vw, 104px)/1 var(--font-body);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  color: var(--honey);
+  text-shadow: .035em .04em 0 #0f2a2c;
+}
+.headliner-copy > p:not([class]) { font-size: 18px; line-height: 1.9; color: color-mix(in srgb, var(--cream) 86%, transparent); max-width: 30em; }
+.headliner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 30px; }
+.headliner-button {
+  padding: 12px 26px;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--ink);
+  background: var(--honey);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 5px 0 #0f2a2c;
+  transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.headliner-button:hover { translate: 0 -2px; box-shadow: 4px 7px 0 #0f2a2c; }
+.headliner-button:active { translate: 0 2px; box-shadow: 1px 2px 0 #0f2a2c; }
+.headliner-button.ghost { color: var(--cream); background: transparent; border-color: var(--cream); box-shadow: none; }
+.headliner-link { font-size: 16px; color: var(--cream); border-bottom: 1.5px dashed currentColor; }
+.headliner-hint { margin-top: 22px; font: italic 16px var(--font-serif); color: color-mix(in srgb, var(--cream) 62%, transparent); }
+.headliner-hint::before { content: '♪ '; color: var(--honey); }
+.headliner :focus-visible { outline-color: var(--honey); }
 
 /* A cloth ribbon that scrolls the titles past */
 .arcade-ticker {
@@ -769,6 +859,8 @@ em {
   .site-header > .menu-toggle { display: block; }
   .desktop-nav { display: none; }
   .gallery-sprig { display: none; }
+  .headliner { grid-template-columns: 1fr; padding-top: 64px; }
+  .headliner-art { margin: 0 12px; }
 }
 
 @media (max-width: 760px) {
@@ -779,6 +871,10 @@ em {
   .gallery-intro h1 { font-size: 36px; }
   .gallery-intro > p:not(.eyebrow) { font-size: 15px; }
   .gallery-page > .arcade-ticker { margin-bottom: 48px; }
+  .headliner { padding: 52px 20px 60px; margin-bottom: 44px; gap: 36px; }
+  .headliner-stamp { left: -18px; top: -26px; width: 70px; height: 70px; font-size: 20px; outline-offset: -7px; }
+  .headliner-copy > p:not([class]) { font-size: 16px; }
+  .headliner-button { padding: 10px 20px; font-size: 16px; }
   .arcade-ticker { font-size: 14px; }
   .filter-row { flex-wrap: wrap; gap: 14px; }
   .filters button { padding: 6px 13px; font-size: 14px; }
@@ -795,6 +891,3 @@ em {
   .menu-overlay, .menu-overlay nav a, .cartridge { animation: none; }
   .world-cursor { display: none; }
 }
-
-/* The research notes share the island world's interface: square, hard-edged. */
-:root[data-world="space"] *, :root[data-world="space"] *::before, :root[data-world="space"] *::after { border-radius: 0 !important; }

@@ -4,12 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node scripts/bake-world.mjs && vite",
-    "build": "node scripts/bake-world.mjs && vite build",
+    "dev": "vite",
+    "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "cf:dev": "wrangler dev",
-    "bake": "node scripts/bake-world.mjs"
+    "cf:dev": "wrangler dev"
   },
   "repository": {
     "type": "git",
@@ -26,16 +25,12 @@
   },
   "homepage": "https://github.com/ElijahLiang/Leido_Portfolio#readme",
   "devDependencies": {
-    "@babel/parser": "^7.29.0",
-    "@babel/traverse": "^7.29.0",
     "@vitejs/plugin-react": "^5.1.4",
     "vite": "^7.3.1",
     "wrangler": "^4.94.0"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.0",
-    "@shapeshift-labs/ink-studio": "github:siliconjungle/shapeshift-labs-ink-studio",
-    "fflate": "^0.8.3",
     "lxgw-wenkai-screen-webfont": "^1.7.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
