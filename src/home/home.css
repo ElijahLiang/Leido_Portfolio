@@ -282,13 +282,16 @@ html.ps-locked { overflow: hidden; }
 
 /* The little planet: the full stop of "Leido." on the cover, then the page dial in the corner. */
 .ps-planet { position: fixed; left: 0; top: 0; z-index: 20; will-change: transform; pointer-events: none; }
-.ps-planet-spin { position: absolute; inset: 0; }
+.ps-planet-spin { position: absolute; inset: 0; will-change: transform; } /* turns every frame of a turn: on its own layer, it never repaints */
 .ps-planet .planet-body { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .ps-flags { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; } /* the engine fades them in */
 .ps-flags g.on path:last-child { fill: var(--honey); }
 
 .ps-walker { position: fixed; left: 0; top: 0; z-index: 21; width: 96px; height: 108px; transform-origin: 48px 108px; will-change: transform; pointer-events: none; }
 .ps[data-launch] .ps-walker { opacity: 0; transition: opacity .2s; }
+/* Phones: the walker's limbs and scarf are SVG pieces, animated on the main thread and repainted every frame,
+   and a swipe sets it walking. On a touch screen it rides the planet standing still, so a turn has the frame to itself. */
+@media (pointer: coarse) { .ps-walker.player[data-pose] :is(.sprite, .leg-front, .leg-back, .arm, .scarf) { animation: none; } }
 /* On the museum poster the walker is the visitor the guide "sees". */
 .ps-walker[data-seen]::before { content: ''; position: absolute; inset: -12px -10px -4px; border: calc(2px / var(--walk, 1)) dashed #e8bb5e; border-radius: 12px; }
 .ps-walker[data-seen]::after {
@@ -454,12 +457,12 @@ html.ps-locked { overflow: hidden; }
   position: absolute;
   left: 76vw;
   top: 38vh;
-  width: 240vmax;
-  height: 240vmax;
+  width: 144vmax; /* the seen disc: the mask fades the rays out by 60% of a 240vmax square */
+  height: 144vmax;
   translate: -50% -50%;
   background: repeating-conic-gradient(from 3deg, #e8bb5e2e 0 4deg, transparent 4deg 10deg);
-  -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 60%);
-  mask: radial-gradient(closest-side, #000 8%, transparent 60%);
+  -webkit-mask: radial-gradient(closest-side, #000 13.333%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 13.333%, transparent 100%);
   animation: ps-spin 170s linear infinite;
   pointer-events: none;
 }

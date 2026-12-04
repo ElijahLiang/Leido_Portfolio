@@ -441,8 +441,10 @@ export default function Home() {
     const onScroll = () => {
       const y = scrollPos = window.scrollY;
       if (Math.abs(y - lastY) > .5) {
-        walker.dataset.pose = 'walk';
-        walker.dataset.facing = y > lastY ? '1' : '-1';
+        // Written only when they change: a swipe sends dozens of scroll events, and each write restyles the walker.
+        const facing = y > lastY ? '1' : '-1';
+        if (walker.dataset.pose !== 'walk') walker.dataset.pose = 'walk';
+        if (walker.dataset.facing !== facing) walker.dataset.facing = facing;
         clearTimeout(rest);
         rest = setTimeout(() => { walker.dataset.pose = 'idle'; }, 160);
       }

@@ -1,0 +1,4 @@
+# Cloudflare Workers static assets read this file; GitHub Pages ignores it.
+# Files under /assets/ carry a content hash in their name, so they can be kept for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
