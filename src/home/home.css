@@ -137,6 +137,9 @@ html.ps-locked { overflow: hidden; }
 .lift { transform-origin: 50% 100%; rotate: x calc((1 - var(--in)) * -72deg + var(--out) * -55deg); opacity: clamp(0, calc(var(--in) * 3), 1); }
 .ps-sheet[data-landed] .lift { animation: ps-lift-settle 420ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--li, 0) * 60ms) both, var(--idle, none); }
 @keyframes ps-lift-settle { 0% { rotate: x -14deg; } 55% { rotate: x 5deg; } 100% { rotate: x 0deg; } }
+/* Once a sheet's pieces are baked (bake.js), their `rotate` comes from a scroll animation that a CSS
+   animation cannot override: Home.jsx plays the same flick from script (settle) instead. */
+.ps-sheet[data-baked][data-landed] .lift { animation: var(--idle, none); }
 .ps[data-reduced] .lift { rotate: none; opacity: 1; }
 
 /* ---------- shared type ---------- */

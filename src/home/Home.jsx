@@ -12,6 +12,7 @@ import { posters, stops, STOP_COUNT, THEME, themeOf, works } from '../works.js';
 import Contents from './Contents';
 import Cover from './Cover';
 import { clamp, coverMetrics, dialGeometry, easeInOutCubic, edgePolygon, JUMP_MS, panelRect, planetAt, progressAt, sheetState, stopAt, TURN_MS, wheelStepper } from './engine.js';
+import { canBake, flick, pieceAnimations, planetAnimations, sheetAnimation } from './bake.js';
 import { ClipDefs, PaperPlanet } from './paper';
 import { POSTERS } from './posters';
 import { resolveHash } from './route.js';
@@ -290,6 +291,81 @@ export default function Home() {
       }
     };
 
+    // ---------- the motion, handed to the compositor (bake.js) ----------
+    // Once baked, the sheets, the planet and (a sheet at a time) the pieces move with the scrolling by
+    // themselves, and draw() only keeps the sheets' states. `?nobake` in the address keeps it all in
+    // draw(), to compare.
+    const bakeAllowed = canBake() && !/[?&]nobake\b/.test(location.search);
+    let baked = null, bakeTimer = 0, bakeOff = false, verified = false;
+    const unbake = () => {
+      clearTimeout(bakeTimer);
+      bakeTimer = 0;
+      if (!baked) return;
+      baked.all.forEach(animation => animation.cancel());
+      baked = null;
+      delete root.dataset.baked;
+      // draw() writes everything again from the next frame.
+      sheets.forEach((el, i) => { delete el.dataset.baked; const c = cache[i]; c.y = c.rot = c.in = c.out = c.q = undefined; });
+      written.length = 0;
+    };
+    // A browser that took the animations but not their px ranges would move everything to the wrong
+    // place. Once the pad rests inside a range, compare that animation with the scroll position, and
+    // hand everything back to draw() if they disagree.
+    const verify = () => {
+      if (!baked || verified) return;
+      const y = window.scrollY;
+      const animation = baked.all.find(a => a.range[0] < y - 1 && y + 1 < a.range[1]);
+      const progress = animation?.effect.getComputedTiming().progress;
+      if (progress == null) return; // not running yet, or nothing to compare here: next landing
+      if (Math.abs(progress - (y - animation.range[0]) / (animation.range[1] - animation.range[0])) > .05) {
+        bakeOff = true;
+        unbake();
+        draw();
+      } else verified = true;
+    };
+    // The pieces, a sheet at a time and the nearest first, only while the pad stands still: reading
+    // their CSS takes a few ms a sheet, and a turn never waits for it.
+    const bakePieces = () => {
+      bakeTimer = 0;
+      if (!baked) return;
+      if (tween || touchFrom || still) { bakeTimer = setTimeout(bakePieces, 250); return; }
+      const k = here();
+      const next = posters.map((poster, i) => [distance(k, poster), i]).filter(([, i]) => !baked.pieces[i]).sort((a, b) => a[0] - b[0])[0];
+      if (!next) return;
+      const i = next[1];
+      try {
+        baked.all.push(...pieceAnimations(movers[i], posters[i], tops, baked.timeline));
+      } catch {
+        bakeOff = true;
+        unbake();
+        draw();
+        return;
+      }
+      baked.pieces[i] = true;
+      sheets[i].dataset.baked = ''; // its pieces' flick now comes from flick()
+      bakeTimer = setTimeout(bakePieces, 30);
+    };
+    const bake = () => {
+      unbake();
+      verified = false;
+      if (!bakeAllowed || bakeOff || reducedRef.current || tops.length < 2) return;
+      baked = { timeline: new ScrollTimeline({ source: document.scrollingElement, axis: 'block' }), all: [], pieces: posters.map(() => false) };
+      try {
+        posters.forEach((poster, i) => {
+          const animation = sheetAnimation(sheets[i], poster, tops, baked.timeline);
+          if (animation) baked.all.push(animation);
+        });
+        baked.all.push(...planetAnimations({ planet, spin, flags, walker }, tops, geo.current, baked.timeline));
+      } catch {
+        bakeOff = true;
+        unbake();
+        return;
+      }
+      root.dataset.baked = '';
+      requestAnimationFrame(() => requestAnimationFrame(verify));
+      bakeTimer = setTimeout(bakePieces, 120);
+    };
+
     const draw = () => {
       frame = 0;
       const at = p();
@@ -306,9 +382,10 @@ export default function Home() {
         // A sheet coming into view is drawn at once; one merely coming near waits for the pad to
         // rest (land), so the frames of a turn never pay for it.
         if (c.far !== wantFar[i] && (wantFar[i] || SHOWN.includes(s.state))) park(i, wantFar[i]);
+        // Baked, the sheet and then its pieces move by themselves.
         const y = round(s.y, 3), rot = round(s.rot, 3);
-        if (c.y !== y || c.rot !== rot) { c.y = y; c.rot = rot; el.style.transform = `translate(0, ${y}%) rotate(${rot}deg)`; }
-        for (const [name, value] of [['in', s.in], ['out', s.out], ['q', s.q]]) {
+        if (!baked && (c.y !== y || c.rot !== rot)) { c.y = y; c.rot = rot; el.style.transform = `translate(0, ${y}%) rotate(${rot}deg)`; }
+        if (!baked?.pieces[i]) for (const [name, value] of [['in', s.in], ['out', s.out], ['q', s.q]]) {
           const v = round(value, 4);
           if (c[name] !== v) { c[name] = v; for (const piece of movers[i]) piece.style.setProperty(`--${name}`, v); }
         }
@@ -332,6 +409,7 @@ export default function Home() {
         [walker, '--walk', pl.t < 1 ? 1 : round(pl.walker, 3)],
       ];
       moves.forEach(([el, name, value], i) => {
+        if (baked && name !== '--walk') return; // baked: they move by themselves
         if (written[i] === value) return;
         written[i] = value;
         el.style.setProperty(name, value);
@@ -358,9 +436,15 @@ export default function Home() {
       let fresh = false;
       sheets.forEach((el, i) => {
         const c = cache[i];
-        if (c.state === 'on' && !c.landed) { c.landed = true; el.dataset.landed = ''; fresh = true; }
+        if (c.state === 'on' && !c.landed) {
+          c.landed = true;
+          el.dataset.landed = '';
+          fresh = true;
+          if (baked?.pieces[i]) flick(el);
+        }
       });
       if (fresh) play('rise', [0, .07]);
+      verify();
       // The sheets that have come near are drawn just after the landing, unless the pad is moving again.
       clearTimeout(unpark);
       unpark = setTimeout(() => {
@@ -430,12 +514,13 @@ export default function Home() {
       const k = aim ?? here();
       stopTween();
       measure();
+      bake(); // the keyframes move with the stops and the screen
       const top = tops[k];
       scrollPos = window.scrollY;
       if (Math.abs(scrollPos - top) > 1) scrollToY(top);
       draw();
     };
-    engine.current = { go, redraw, relayout, here, aim: () => aim, whenStill };
+    engine.current = { go, redraw, relayout, here, aim: () => aim, whenStill, rebake: () => { bake(); draw(); } };
 
     // ---------- input ----------
     const onScroll = () => {
@@ -540,6 +625,7 @@ export default function Home() {
       draw();
       land();
     }
+    bake();
     probe && setSafe(probe.offsetHeight);
     wheelMode();
 
@@ -556,6 +642,7 @@ export default function Home() {
     fine.addEventListener('change', wheelMode);
     return () => {
       stopTween();
+      unbake();
       cancelAnimationFrame(frame);
       clearTimeout(unpark);
       clearTimeout(quiet);
@@ -585,6 +672,13 @@ export default function Home() {
     if (probe && probe.offsetHeight !== safe) setSafe(probe.offsetHeight);
     engine.current?.relayout();
   }, [metrics]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Reduced motion keeps the pad in draw() (which jumps instead of tweening); without it, it bakes again.
+  const firstReduced = useRef(true);
+  useEffect(() => {
+    if (firstReduced.current) { firstReduced.current = false; return; }
+    engine.current?.rebake();
+  }, [reduced]);
 
   // ---------- keys ----------
   useEffect(() => {
