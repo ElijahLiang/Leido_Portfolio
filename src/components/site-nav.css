@@ -1,0 +1,147 @@
+/* ==========================================================================
+   The shared header and Menu for /games and the research page. Paper-cut like
+   the pad: a vermilion band on top, a cream wordmark pill, an ink 目录 pill.
+   The Menu is one vermilion sheet with thick cut letters. Prefix sn-.
+   ========================================================================== */
+
+.sn-header {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 16px 3.2vw;
+  font-family: var(--font-body);
+  color: var(--ink);
+  border-top: 6px solid #d9542f;
+}
+
+.sn-mark {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px 3px;
+  font: 400 26px/1 var(--font-serif);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: translate .2s var(--ease-out), box-shadow .2s;
+}
+.sn-mark em { font-style: italic; color: var(--clay); }
+.sn-mark:hover, .sn-mark:focus-visible { translate: -1px -2px; box-shadow: 4px 6px 0 var(--ink); }
+.sn-mark:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--ink); }
+
+.sn-nav { margin-left: auto; display: flex; align-items: center; gap: 4px 28px; font-size: 16px; letter-spacing: 1px; }
+.sn-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  white-space: nowrap;
+  background: linear-gradient(#d9542f, #d9542f) 0 calc(100% - 5px) / 0 2px no-repeat;
+  transition: background-size .3s var(--ease-out);
+}
+.sn-nav a span { margin-left: .3em; opacity: .6; }
+.sn-nav a:hover, .sn-nav a:focus-visible, .sn-nav a[aria-current="page"] { background-size: 100% 2px; }
+
+.sn-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  font: 16px/1 var(--font-body);
+  letter-spacing: 2px;
+  white-space: nowrap;
+  color: var(--cream);
+  background: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 #d9542f;
+  cursor: pointer;
+  transition: translate .2s var(--ease-out), box-shadow .2s;
+}
+.sn-toggle:hover, .sn-toggle:focus-visible { translate: -1px -2px; box-shadow: 4px 6px 0 #d9542f; }
+.sn-toggle:active { translate: 2px 3px; box-shadow: 1px 1px 0 #d9542f; }
+
+.sn-header :focus-visible { outline: 3px dashed var(--ink); outline-offset: 5px; }
+
+/* ---------- Menu: a vermilion sheet over the page ---------- */
+
+.sn-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 0 3.2vw calc(28px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-body);
+  color: var(--cream);
+  background: var(--grain-strong, var(--grain)) 0 0 / 240px 240px, #d9542f;
+  border-top: 6px solid var(--ink);
+  animation: sn-menu-in .55s var(--ease-out);
+}
+/* The page keeps its scrollbar's room while the Menu is open (scrollbar-gutter: stable). That strip
+   shows the root's paint, so it turns vermilion too. Bodies here paint their own paper, so only the strip changes. */
+:root:has(.sn-menu) { background: #d9542f; }
+.sn-menu-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
+.sn-menu .sn-toggle { box-shadow: 3px 4px 0 #5c1a0a; }
+.sn-menu .sn-toggle:hover, .sn-menu .sn-toggle:focus-visible { box-shadow: 4px 6px 0 #5c1a0a; }
+.sn-menu .sn-toggle:active { box-shadow: 1px 1px 0 #5c1a0a; }
+
+.sn-menu-nav { display: grid; margin-top: clamp(8px, 4vh, 44px); border-top: 2px dashed #fbf5e880; }
+.sn-menu-nav a {
+  --side: #5c1a0a;
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 18px;
+  padding: 10px 0 14px;
+  border-bottom: 2px dashed #fbf5e880;
+  animation: sn-row .5s var(--ease-out) both;
+  animation-delay: calc(90ms + var(--order) * 60ms);
+  transition: padding-left .35s var(--ease-out);
+}
+.sn-menu-nav small { font: italic 400 clamp(24px, 2.6vw, 36px)/1 var(--font-serif); color: var(--ink); }
+.sn-menu-nav span {
+  font: 400 clamp(40px, min(7vw, 11vh), 96px)/1.12 var(--font-body);
+  letter-spacing: .04em;
+  color: var(--cream);
+  -webkit-text-stroke: clamp(3px, .03em, 8px) var(--ink);
+  paint-order: stroke fill;
+  text-shadow: .012em .014em 0 var(--side), .024em .028em 0 var(--side), .036em .042em 0 var(--side), .046em .054em 0 var(--ink);
+  transition: color .2s;
+}
+.sn-menu-nav b { font: 400 clamp(26px, 3vw, 44px)/1 var(--font-body); opacity: 0; translate: -10px 10px; transition: opacity .2s, translate .3s var(--ease-out); }
+.sn-menu-nav a:hover, .sn-menu-nav a:focus-visible { padding-left: 18px; }
+.sn-menu-nav a:hover span, .sn-menu-nav a:focus-visible span { color: var(--honey); }
+.sn-menu-nav a:hover b, .sn-menu-nav a:focus-visible b { opacity: 1; translate: 0 0; }
+
+.sn-menu-more { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: auto; padding-top: 28px; font-size: 16px; letter-spacing: 1px; }
+.sn-menu-more a { display: inline-flex; align-items: center; min-height: 44px; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 100% 1.5px no-repeat; }
+.sn-menu-more a:hover { color: var(--honey); }
+
+.sn-menu :focus-visible { outline: 3px dashed var(--cream); outline-offset: 5px; }
+
+@keyframes sn-menu-in {
+  from { clip-path: circle(0% at calc(100% - 3.2vw - 48px) 44px); }
+  to { clip-path: circle(150% at calc(100% - 3.2vw - 48px) 44px); }
+}
+@keyframes sn-row { from { opacity: 0; translate: 0 24px; } }
+
+@media (pointer: coarse) {
+  .sn-nav a { min-height: 44px; }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 3/4) {
+  .sn-header { padding: 16px; gap: 12px; }
+  .sn-nav { display: none; }
+  .sn-toggle { margin-left: auto; }
+  .sn-menu { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+  .sn-menu-nav a { gap: 0 12px; padding: 8px 0 12px; }
+  .sn-menu-more { gap: 0 24px; }
+}

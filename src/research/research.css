@@ -4,6 +4,9 @@
    Keeps the reading flow, orbiting card deck and case navigation.
    ========================================================================== */
 
+/* The sage paper. ResearchApp sets <html data-world="museum">; this palette used to sit in App.css. */
+:root[data-world="museum"] { --bg: #e3e6d1; --fg: #2f3a2e; --muted: #5d6b5a; --accent: #b63a22; --card: #f7f6ec; color-scheme: light; }
+
 .research-shell {
   background-color: var(--bg);
   background-image: var(--grain);
@@ -1372,11 +1375,6 @@
   max-width: 760px;
 }
 
-/* The header scrolls with the document here. */
-.research-shell .site-header {
-  position: relative;
-}
-
 /* ---------- responsive ---------- */
 
 @media (max-width: 980px) {
@@ -1461,3 +1459,66 @@
   .deck-shell, .card-inner, .case-fan-card, .direction-reveal { transition: none; }
   .deck-moon { animation: none; }
 }
+
+/* ---------- shared bits that used to live in App.css ---------- */
+/* Kept last: App.css loads after this file, so these rules used to win over equal ones above. */
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--fg) 50%, transparent);
+  padding-bottom: 6px;
+  font-size: 15px;
+  width: max-content;
+  transition: color .2s, border-color .2s;
+}
+
+.text-link span {
+  transition: transform .25s;
+}
+
+.text-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.text-link:hover span {
+  transform: translate(3px, -3px);
+}
+
+.eyebrow {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  letter-spacing: .5px;
+  color: var(--accent);
+}
+
+.site-footer {
+  position: relative;
+  padding: 34px 5.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 15px;
+  border-top: 1.5px dashed var(--line);
+}
+
+.site-footer > a:first-child {
+  font: 26px var(--font-serif);
+}
+
+.site-footer > span {
+  font: italic 16px var(--font-serif);
+  color: var(--muted);
+  letter-spacing: .5px;
+}
+
+@media (max-width: 760px) {
+  .site-footer > span { display: none; }
+}
+
+/* .deck-moon turns on this */
+@keyframes spin { to { rotate: 360deg; } }

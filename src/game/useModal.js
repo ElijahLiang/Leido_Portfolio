@@ -7,12 +7,14 @@ export default function useModal(onClose, view) {
   const ref = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
+  // The control that opened the dialog, noted while the dialog first renders, before anything inside takes focus.
+  const opener = useRef(null);
+  if (opener.current === null) opener.current = document.activeElement ?? undefined;
   useEffect(() => {
     const target = ref.current.querySelector('[data-autofocus]') ?? ref.current.querySelector('a, button');
     target?.focus({ preventScroll: true });
   }, [view]);
   useEffect(() => {
-    const previous = document.activeElement;
     const keydown = event => {
       if (event.key === 'Escape') { event.preventDefault(); close.current(); return; }
       const items = [...ref.current.querySelectorAll('a, button:not([disabled]), [tabindex="0"]')];
@@ -29,7 +31,11 @@ export default function useModal(onClose, view) {
       }
     };
     window.addEventListener('keydown', keydown);
-    return () => { window.removeEventListener('keydown', keydown); previous?.focus?.({ preventScroll: true }); };
+    return () => {
+      window.removeEventListener('keydown', keydown);
+      const previous = opener.current;
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
   }, []);
   return ref;
 }

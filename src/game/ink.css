@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Shared ink: the warm ink line every drawing uses, the little astronaut, the
+   drawn icons and the round-cornered button. Each rule came over unchanged from
+   game.css, the old planet's stylesheet (deleted in the clean-up), so the
+   homepage, the opened-work sheet and /games draw without it.
+   ========================================================================== */
+
+:root { --gold: #e8bb5e; --vision: #cf6e52; }
+/* The same paper grain as --grain in App.css, twice as strong: the posters' paper. */
+:root { --grain-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .18 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- the shared ink line ---------- */
+
+.art { display: block; overflow: visible; }
+.art :is(path, rect, circle, ellipse, polygon, polyline, line) {
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.art .thin { stroke-width: 1.8; }
+.art .fine { stroke-width: 1; }
+.art .ns { stroke: none; }
+.art .hl { stroke: var(--cream); }
+
+/* ---------- the little astronaut ---------- */
+
+/* The astronaut never takes a click meant for the stall behind it. */
+.player { z-index: 2; pointer-events: none; }
+
+.astronaut { position: relative; width: 96px; height: 108px; transform-origin: 50% 100%; }
+.sprite { position: relative; width: 100%; height: 100%; }
+.player[data-facing="-1"] .sprite { scale: -1 1; }
+.astronaut-art .leg-back { transform-origin: 43px 78px; }
+.astronaut-art .leg-front { transform-origin: 55px 78px; }
+.astronaut-art .arm { transform-origin: 62px 54px; }
+.astronaut-art .scarf { transform-origin: 46px 53px; animation: flutter 1.6s ease-in-out infinite alternate; }
+.astronaut-art :is(.leg, .arm) { transition: transform .2s; }
+.player[data-pose="idle"] .sprite { animation: breathe 2.4s ease-in-out infinite; }
+.player[data-pose="walk"] .sprite { animation: step .36s ease-in-out infinite alternate; }
+.player[data-pose="walk"] .leg-front { animation: stride .36s ease-in-out infinite alternate; }
+.player[data-pose="walk"] .leg-back { animation: stride .36s ease-in-out infinite alternate-reverse; }
+.player[data-pose="walk"] .arm { animation: stride .36s ease-in-out infinite alternate-reverse; }
+.player[data-pose="walk"] .scarf { animation-duration: .5s; }
+.player[data-pose="jump"] .leg-front { transform: rotate(-28deg); }
+.player[data-pose="jump"] .leg-back { transform: rotate(18deg); }
+.player[data-pose="jump"] .arm { transform: rotate(-150deg); }
+.player[data-pose="jump"] .scarf { transform: rotate(18deg) skewY(-10deg); animation: none; }
+
+@keyframes breathe { 50% { transform: scale(1.02, .975); } }
+@keyframes step { to { translate: 0 -3px; } }
+@keyframes stride { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes flutter { from { transform: rotate(-6deg); } to { transform: rotate(8deg) skewY(-8deg); } }
+
+/* ---------- drawn icons ---------- */
+
+.icon { width: 22px; height: 22px; flex: none; fill: var(--honey); stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.icon-sound, .icon-mute { fill: var(--card); }
+.icon-lock { fill: none; }
+
+/* ---------- buttons ---------- */
+
+.game-button {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 20px;
+  font: 16px var(--font-body);
+  text-align: left;
+  color: var(--fg);
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 var(--soft-shadow);
+  cursor: pointer;
+  transition: translate .25s var(--ease-out), box-shadow .25s;
+}
+.game-button small { font-size: 13px; color: var(--muted); }
+.game-button.primary { background: var(--accent); color: var(--on-accent); }
+.game-button.primary small { color: inherit; opacity: .8; }
+.game-button:hover, .game-button:focus-visible { translate: 0 -2px; box-shadow: 3px 6px 0 var(--soft-shadow); outline: none; }
+.game-button:active { translate: 0 2px; box-shadow: 1px 1px 0 var(--soft-shadow); }

@@ -3,27 +3,107 @@ import MiniGame from './MiniGames';
 import { stages } from './stages';
 import { play } from './sfx';
 import useModal from './useModal';
+import { themeOf, works } from '../works.js';
+import './ink.css';
+import './sheet.css';
 
-// The two-page spread behind every story stall (and every page on /games).
-export default function StageCard({ project, cleared = false, onClose, onWin, startPlaying = false }) {
+// A work, opened: one more full-bleed poster slid up over the page, in the colours of the work's
+// own poster. The title is cut into tiles down the left, the pictures (or the mini-game) sit in a
+// framed viewer with "how it plays" under them, and the story, the buttons and the facts fill the
+// right. The homepage and /games both open works with it.
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOP_BAR = 72; // below the sticky top bar, a focused control counts as on screen
+
+function useMedia(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const change = () => setMatches(media.matches);
+    change();
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, [query]);
+  return matches;
+}
+
+// Where `el` sits inside the sheet's own scrolling box, whatever the sheet's slide is doing.
+function placeIn(sheet, el) {
+  const box = sheet.getBoundingClientRect(), rect = el.getBoundingClientRect();
+  return { top: rect.top - box.top, bottom: rect.bottom - box.top, height: rect.height };
+}
+
+// Only the sheet scrolls: the page behind it stays exactly where the visitor left it.
+function centreInSheet(sheet, el) {
+  const { top, height } = placeIn(sheet, el);
+  sheet.scrollTo({ top: Math.max(0, sheet.scrollTop + top + height / 2 - sheet.clientHeight / 2), behavior: 'instant' });
+}
+
+// A control that took focus without scrolling, but ended up under the top bar or past the bottom
+// edge, is brought to the middle of the screen.
+function keepInView(sheet, el) {
+  if (!sheet || !el) return;
+  const { top, bottom } = placeIn(sheet, el);
+  if (bottom > sheet.clientHeight - 16 || top < TOP_BAR) centreInSheet(sheet, el);
+}
+
+export default function StageCard({ project, cleared = false, onClose, onWin, startPlaying = false, theme = themeOf(project.number) }) {
   const stage = stages[project.number];
+  const work = works.find(entry => entry.number === project.number);
+  const tiles = work?.tiles ?? [...project.title].filter(ch => ch.trim());
   const [mode, setMode] = useState(startPlaying && stage.minigame ? 'play' : 'media');
   const [index, setIndex] = useState(0);
   const [justCleared, setJustCleared] = useState(false);
-  const ref = useModal(mode === 'play' ? () => { play('close'); setMode('media'); } : onClose);
+  const [leaving, setLeaving] = useState(false);
+  const fine = useMedia('(pointer: fine)');
+  const sheet = useRef(null);
+  const viewer = useRef(null);
+  const strip = useRef(null);
   const playButton = useRef(null);
-  const crt = useRef(null);
-  const previousMode = useRef(mode);
-  // Coming back from a demo, put focus where the player left it.
+  const closing = useRef(null);
+
+  // Closing slides the sheet back down first; the caller hears about it once it is off the screen.
+  const close = () => {
+    if (closing.current) return;
+    if (reducedMotion()) { closing.current = true; onClose(); return; }
+    setLeaving(true);
+    closing.current = setTimeout(onClose, 380);
+  };
+  useEffect(() => () => clearTimeout(closing.current), []);
+  const leavePlay = () => { play('close'); setMode('media'); };
+  const ref = useModal(mode === 'play' ? leavePlay : close);
+
+  // useModal has just put focus on the first action, without scrolling. On a phone or beside a long
+  // story it can land off screen; bring it into view.
   useEffect(() => {
-    if (previousMode.current === 'play' && mode === 'media') playButton.current?.focus({ preventScroll: true });
-    if (previousMode.current === 'media' && mode === 'play') crt.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const focused = document.activeElement;
+    if (focused && focused !== ref.current && ref.current?.contains(focused)) keepInView(sheet.current, focused);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Into a mini-game: show the whole viewer. Back out: focus returns to the button that started it.
+  const previousMode = useRef(mode);
+  useEffect(() => {
+    const from = previousMode.current;
     previousMode.current = mode;
+    if (from === 'play' && mode === 'media' && playButton.current) {
+      playButton.current.focus({ preventScroll: true });
+      keepInView(sheet.current, playButton.current);
+    }
+    if (from === 'media' && mode === 'play' && viewer.current) {
+      const box = sheet.current, { top, bottom } = placeIn(box, viewer.current);
+      const below = bottom + 48 - box.clientHeight, above = top - 24 - 96;
+      const by = above < 0 ? above : below > 0 ? Math.min(below, above) : 0;
+      if (by) box.scrollTo({ top: box.scrollTop + by, behavior: reducedMotion() ? 'instant' : 'smooth' });
+    }
   }, [mode]);
+
   const media = stage.media;
   const item = media[index];
-  const step = direction => { play('select'); setIndex((index + direction + media.length) % media.length); };
-
+  const step = direction => {
+    if (media.length < 2) return;
+    play('select');
+    setIndex((index + direction + media.length) % media.length);
+  };
   useEffect(() => {
     if (mode !== 'media') return;
     const keydown = event => {
@@ -34,63 +114,124 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
   });
+  // Keep the picture being shown in the middle of the strip of small pictures (also when the strip
+  // comes back after a mini-game).
+  useEffect(() => {
+    const row = strip.current, on = row?.querySelector('.on');
+    if (!on) return;
+    row.scrollTo({ left: Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2), behavior: reducedMotion() ? 'instant' : 'smooth' });
+  }, [index, mode]);
 
+  // Once the sheet covers the screen, everything around it takes its paper colour: the browser's
+  // own bars on a phone, and the strip a page keeps free for a scrollbar it is not showing (on
+  // Windows that strip would otherwise show the page's colour beside the sheet). Put back as soon
+  // as the sheet starts to leave.
+  const [risen, setRisen] = useState(reducedMotion);
+  useEffect(() => {
+    if (risen) return;
+    const timer = setTimeout(() => setRisen(true), 540);
+    return () => clearTimeout(timer);
+  }, [risen]);
+  const covering = risen && !leaving;
+  useEffect(() => {
+    if (!covering) return;
+    const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    const before = { paper: root.style.backgroundColor, bar: meta?.getAttribute('content') };
+    root.style.backgroundColor = theme.bg;
+    meta?.setAttribute('content', theme.bg);
+    const paper = root.style.backgroundColor;
+    return () => {
+      if (root.style.backgroundColor === paper) root.style.backgroundColor = before.paper;
+      if (meta?.getAttribute('content') !== theme.bg) return;
+      if (before.bar == null) meta.removeAttribute('content');
+      else meta.setAttribute('content', before.bar);
+    };
+  }, [covering, theme.bg]);
+
+  const toggle = () => { play(mode === 'play' ? 'close' : 'coin'); setMode(mode === 'play' ? 'media' : 'play'); };
   const win = () => { setJustCleared(true); onWin?.(stage.minigame); };
   const isResearch = Boolean(stage.cases);
-  return <div className="modal-backdrop stage-backdrop" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="stage-card" ref={ref} role="dialog" aria-modal="true" aria-label={`No. ${project.number} ${project.title}`} style={{ '--stage': stage.color }}>
-      <header className="stage-top">
-        <span className="stage-badge">No. {project.number}</span>
-        <span>{project.category}{project.caseCount ? ` · ${project.caseCount} 个子案例` : ''}</span>
-        {(cleared || justCleared) && <span className="stage-clear">✿ 已通关</span>}
-        <button className="stage-close" onClick={onClose} aria-label="关闭，返回">✕<small>Esc</small></button>
+  const pageLabel = isResearch ? '读研究笔记 ↗' : project.number === '07' ? '去项目页 ↗' : '去作品页 ↗';
+  const sub = work?.sub;
+
+  return <div className={`sheet sheet-${work?.id ?? project.number}${leaving ? ' leaving' : ''}`} ref={sheet} data-tone={theme.tone} data-mode={mode} style={{
+    '--sheet-bg': theme.bg,
+    '--sheet-fg': theme.fg,
+    '--sheet-hi': theme.hi,
+    '--sheet-shade': theme.shade,
+    '--tile-a-bg': theme.tileA?.bg ?? theme.hi,
+    '--tile-a-fg': theme.tileA?.fg ?? 'var(--ink)',
+    '--tile-b-bg': theme.tileB?.bg ?? 'var(--cream)',
+    '--tile-b-fg': theme.tileB?.fg ?? theme.bg,
+    '--stage': stage.color,
+  }}>
+    <div className="sheet-paper" ref={ref} role="dialog" aria-modal="true" aria-label={`No.${project.number} ${project.title}`}>
+      <span className="sheet-number" aria-hidden="true">{project.number}</span>
+      <header className="sheet-top">
+        <span className="sheet-no">No.<b>{project.number}</b></span>
+        <span className="sheet-kind">{project.category}{project.caseCount ? ` · ${project.caseCount} 个小实验` : ''}</span>
+        {(cleared || justCleared) && <span className="sheet-clear">✿ 已通关</span>}
+        <button type="button" className="sheet-close" onClick={close} aria-label="关上这一页"><i aria-hidden="true">✕</i>{fine && <small aria-hidden="true">Esc</small>}</button>
       </header>
 
-      <div className="stage-grid">
-        <section className="stage-media" aria-label={mode === 'play' ? '试玩' : '画面'}>
-          <div className={`crt${mode === 'play' ? ' playing' : ''}`} ref={crt}>
-            {mode === 'play'
-              ? <MiniGame kind={stage.minigame} onWin={win} />
-              : <MediaItem item={item} key={item.src} title={project.title} />}
-          </div>
-          {mode === 'media' ? <>
-            <div className="crt-bar">
-              <button onClick={() => step(-1)} aria-label="上一张" disabled={media.length < 2}>◀</button>
-              <p>{item.caption}</p>
-              <span>{index + 1}/{media.length}</span>
-              <button onClick={() => step(1)} aria-label="下一张" disabled={media.length < 2}>▶</button>
+      <div className="sheet-grid">
+        <h2 className="sheet-tiles" aria-label={project.title} style={{ '--n': tiles.length, '--n-fit': tiles.length + (sub ? sub.length * .3 : 0) }}>
+          {tiles.map((ch, i) => <span key={i} aria-hidden="true" style={{ '--i': i }} data-latin={/^[A-Za-z]+$/.test(ch) || undefined}>{ch}</span>)}
+          {sub && <small aria-hidden="true">{sub}</small>}
+        </h2>
+
+        <section className="sheet-media" aria-label={mode === 'play' ? '试玩' : '画面'}>
+          <div className="sheet-view">
+            <div className={`sheet-viewer${mode === 'play' ? ' playing' : ''}`} ref={viewer}>
+              {mode === 'play'
+                ? <MiniGame kind={stage.minigame} onWin={win} />
+                : <MediaItem item={item} key={item.src} title={project.title} />}
             </div>
-            {media.length > 1 && <div className="crt-thumbs">{media.map((entry, i) => <button key={entry.src} className={i === index ? 'on' : ''} onClick={() => { play('select'); setIndex(i); }} aria-label={entry.caption} aria-current={i === index || undefined}>
-              <img src={entry.thumb} alt="" loading="lazy" />{entry.type !== 'image' && <i>▶</i>}
-            </button>)}</div>}
-          </> : <div className="crt-bar"><p>Esc 返回画面 · 试玩只是机制切片，完整体验在关卡页里</p></div>}
-          {isResearch && <><h3>子案例 · four cases</h3><ol className="stage-cases">{stage.cases.map(entry => <li key={entry.id}><a href={entry.link}>
-            <img src={entry.thumb} alt="" loading="lazy" />
-            <span><small>{entry.roman} · {entry.stage} · {entry.date}</small><b>{entry.title}</b><em>{entry.question}</em></span>
-          </a></li>)}</ol></>}
+            {mode === 'media' ? <>
+              <div className="sheet-bar">
+                <button type="button" onClick={() => step(-1)} aria-label="上一张" disabled={media.length < 2}>◀</button>
+                <p>{item.caption}</p>
+                <span>{index + 1} / {media.length}</span>
+                <button type="button" onClick={() => step(1)} aria-label="下一张" disabled={media.length < 2}>▶</button>
+              </div>
+              {media.length > 1 && <div className="sheet-strip" ref={strip}>{media.map((entry, i) => <button type="button" key={entry.src} className={i === index ? 'on' : undefined} onClick={() => { if (i !== index) { play('select'); setIndex(i); } }} aria-label={entry.caption} aria-current={i === index || undefined}>
+                <img src={entry.thumb} alt="" loading="lazy" decoding="async" />{entry.type !== 'image' && <i aria-hidden="true">▶</i>}
+              </button>)}</div>}
+            </> : <div className="sheet-bar sheet-note"><p>{fine ? 'Esc 回到画面。这里只是一小段机制，完整的在作品页。' : '这里只是一小段机制，完整的在作品页。'}</p></div>}
+          </div>
+
+          {isResearch
+            ? <div className="sheet-how"><h3>四个小实验</h3><ol className="sheet-cases">{stage.cases.map(entry => <li key={entry.id}><a href={entry.link}>
+              <img src={entry.thumb} alt="" loading="lazy" decoding="async" />
+              <span><small>{entry.roman} · {entry.stage} · {entry.date}</small><b>{entry.title}</b><em>{entry.question}</em></span>
+            </a></li>)}</ol></div>
+            : stage.moves && <div className="sheet-how"><h3>怎么玩</h3><ol className="sheet-moves">{stage.moves.map(([name, text]) => <li key={name}><b>{name}</b><span>{text}</span></li>)}</ol></div>}
         </section>
 
-        <section className="stage-info">
-          <h2>{project.title}</h2>
-          <p className="stage-en">{stage.english}</p>
-          <p className="stage-hook">{stage.hook}</p>
-          <dl className="stage-stats">{stage.info.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-          {!isResearch && <><h3>核心玩法 · how it plays</h3><ul className="stage-moves">{stage.moves.map(([name, text]) => <li key={name}><b>{name}</b><span>{text}</span></li>)}</ul></>}
-          <div className="stage-actions">
-            {stage.minigame && <button className="game-button stage-play" ref={playButton} data-autofocus="" onClick={() => { play(mode === 'play' ? 'close' : 'coin'); setMode(mode === 'play' ? 'media' : 'play'); }} aria-pressed={mode === 'play'}>
+        <section className="sheet-info">
+          <p className="sheet-en" lang="en">{stage.english}</p>
+          <p className="sheet-hook">{stage.hook}</p>
+          <div className="sheet-actions">
+            {stage.minigame && <button type="button" className="sheet-btn sheet-btn-play" ref={playButton} data-autofocus="" onClick={toggle} aria-pressed={mode === 'play'}>
               {mode === 'play' ? '合上试玩' : `✦ 试玩 · ${stage.play}`}
             </button>}
-            <a className="game-button primary" href={project.link} data-autofocus={stage.minigame ? undefined : ''}>{isResearch ? '阅读研究 ↗' : '翻到完整页面 ↗'}</a>
-            {stage.links?.map(link => <a key={link.href} className="game-button" href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
+            <a className="sheet-btn" href={project.link} data-autofocus={stage.minigame ? undefined : ''}>{pageLabel}</a>
+            {stage.links?.map(link => <a key={link.href} className="sheet-btn sheet-btn-ghost" href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
           </div>
+          {/* A " · " list may wrap after a dot, never before one. */}
+          <dl className="sheet-stats">{stage.info.map(([label, value]) => <div key={label}><dt>{label}</dt>{value.includes(' · ')
+            ? <dd className="sheet-list">{value.replaceAll(' ·', '\u00a0·')}</dd>
+            : <dd>{value}</dd>}</div>)}</dl>
         </section>
       </div>
     </div>
   </div>;
 }
 
+// One picture, film or embedded player in the viewer. A picture shows its small copy at once and
+// fades the full one in over it when it arrives.
 function MediaItem({ item, title }) {
   if (item.type === 'video') return <video src={item.src} poster={item.poster} controls preload="none" playsInline aria-label={item.caption} />;
   if (item.type === 'embed') return <iframe src={item.src} title={`${title} · ${item.caption}`} allowFullScreen referrerPolicy="no-referrer" loading="lazy" />;
-  return <div className="crt-image" style={{ backgroundImage: `url("${item.thumb}")` }}><img src={item.src} alt={item.caption} onLoad={event => event.currentTarget.classList.add('loaded')} /></div>;
+  return <div className="sheet-image" style={{ backgroundImage: `url("${item.thumb}")` }}><img src={item.src} alt={item.caption} decoding="async" onLoad={event => event.currentTarget.classList.add('loaded')} /></div>;
 }

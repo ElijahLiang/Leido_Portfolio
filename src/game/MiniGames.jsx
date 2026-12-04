@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { C } from './Art';
-import { audioOut, play } from './sfx';
+import { audioOut, play, unlockAudio } from './sfx';
 import { at } from '../base.js';
+import './ink.css';
+import './minigames.css';
 
 // Thirty-second stall demos. Each one mirrors a mechanic from its project page
 // and calls onWin once when cleared.
@@ -51,7 +53,7 @@ const loopBuffers = new Map();
 function loadLoop(id) {
   const out = audioOut();
   if (!out) return Promise.resolve(null);
-  if (!loopBuffers.has(id)) loopBuffers.set(id, fetch(`/games/sky-studio/loops/${id}.mp3`).then(response => response.arrayBuffer()).then(data => out.context.decodeAudioData(data)).catch(() => null));
+  if (!loopBuffers.has(id)) loopBuffers.set(id, fetch(at(`/games/sky-studio/loops/${id}.mp3`)).then(response => response.arrayBuffer()).then(data => out.context.decodeAudioData(data)).catch(() => null));
   return loopBuffers.get(id);
 }
 
@@ -483,12 +485,18 @@ function TuneUp({ onWin }) {
 
 // The game's seven-string lyre (D Dorian: re mi fa sol la si do'), from its own samples, each string
 // in the colour the game gives it. Hermes plays four notes once; play them back in order, the way the
-// game's lyre bench works. Getting it right opens the full design document: the stall's easter egg.
+// game's lyre bench works. Getting it right opens the full design document: the easter egg.
+// The same game has two looks: the compact bench in the opened-work sheet and the big lyre on the
+// No.01 poster. While Hermes plays, each string also lights up, so it works with the sound off.
 const LYRE = ['re', 'mi', 'fa', 'sol', 'la', 'si', 'do'];
 const LYRE_COLORS = ['#ffa85c', '#fad65c', '#75e699', '#66d6eb', '#80a8ff', '#b88fff', '#ff808f'];
 const HERMES = [1, 3, 5, 4]; // 破壳初鸣, the first melody in the game
-const LISTEN_GAP = .45;
+const LISTEN_GAP = .5;
 const DESIGN_DOC = 'https://my.feishu.cn/wiki/BcFrwvjDfibSInkKABycgh7qnTd';
+
+const START = '先听一遍，再按顺序把这四个音弹回来。';
+// With no Web Audio at all there is nothing to listen to, so the status gives the tune away instead.
+const startText = () => (window.AudioContext || window.webkitAudioContext ? START : '这里放不出声音。提示：re fa la sol');
 
 const stringBuffers = new Map();
 function loadString(name) {
@@ -497,36 +505,53 @@ function loadString(name) {
   if (!stringBuffers.has(name)) stringBuffers.set(name, fetch(at(`/games/music-elf/lyre/${name}.mp3`)).then(response => response.arrayBuffer()).then(data => out.context.decodeAudioData(data)).catch(() => null));
   return stringBuffers.get(name);
 }
+// The start time is fixed when the note is asked for, so Hermes keeps time with the lit strings even
+// while the samples are still loading.
 async function pluck(name, when = 0) {
-  const out = audioOut(), buffer = await loadString(name);
-  if (!out || !buffer) return;
+  const out = audioOut();
+  if (!out) return;
+  const start = out.context.currentTime + when, buffer = await loadString(name);
+  if (!buffer) return;
   const source = out.context.createBufferSource();
   source.buffer = buffer;
   source.connect(out.master);
-  source.start(out.context.currentTime + when);
+  source.start(start);
 }
+// Wakes the sound on the first press or listen, and starts loading the strings.
+const warm = () => { unlockAudio(); [...LYRE, 'strum'].forEach(loadString); };
 
-function LyreBench({ onWin }) {
+// The two horns of the poster lyre's frame, drawn once and mirrored.
+const HORN = 'M140 430C74 404 34 334 54 252C68 196 64 152 30 112C12 92 18 62 46 68C32 82 40 98 56 114C96 154 102 206 88 258C72 326 104 384 164 412Z';
+const mirrored = side => (side < 0 ? 'translate(400 0) scale(-1 1)' : undefined);
+
+// variant 'bench' is the compact lyre in the opened-work sheet; 'poster' is the big one on the No.01
+// poster. active says the lyre is on screen: keys 1–7 only pluck it then, and leaving it half played
+// wipes the answer row.
+function LyreBench({ onWin, variant = 'bench', active = true }) {
+  const poster = variant === 'poster';
   const [entry, setEntry] = useState([]);
   const [won, setWon] = useState(false);
   const [rung, setRung] = useState(null); // { n, id }: the string last plucked, to restart its shake
-  const [hint, setHint] = useState(-1);   // the slot lit while Hermes plays
+  const [hint, setHint] = useState(-1);   // the score slot lit while Hermes plays
+  const [lit, setLit] = useState(0);      // the string Hermes is playing
   const [listening, setListening] = useState(false);
   const [misses, setMisses] = useState(0);
-  const [status, setStatus] = useState('先听一遍，再按顺序把这四个音弹回来。');
+  const [status, setStatus] = useState(startText);
   const busy = useRef(false);
   const timers = useRef([]);
+  const presses = useRef(new Map());      // pointerId -> { n, x, y }: a press on a string that has not lifted yet
+  const root = useRef(null);
   useEffect(() => {
     [...LYRE, 'strum'].forEach(loadString);
-    if (!audioOut()) setStatus('这里放不出声音。提示：re fa la sol');
     return () => timers.current.forEach(clearTimeout);
   }, []);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
 
   const press = n => {
+    warm();
     setRung({ n, id: performance.now() });
     pluck(LYRE[n - 1]);
-    if (won || busy.current) return;
+    if (won || busy.current || listening) return;
     const next = [...entry, n];
     setEntry(next);
     if (next.length < HERMES.length) { setStatus(`第 ${next.length} 个音：${LYRE[n - 1]}`); return; }
@@ -536,7 +561,7 @@ function LyreBench({ onWin }) {
       setStatus('弹对了。');
       play('win');
       pluck('strum', .35);
-      onWin();
+      onWin?.();
       return;
     }
     const tries = misses + 1;
@@ -549,51 +574,143 @@ function LyreBench({ onWin }) {
 
   const listen = () => {
     if (listening) return;
+    warm();
     setListening(true);
     setEntry([]);
     setStatus('赫尔墨斯在弹……');
     HERMES.forEach((n, i) => {
-      pluck(LYRE[n - 1], .1 + i * LISTEN_GAP);
-      later(() => setHint(i), 100 + i * LISTEN_GAP * 1000);
+      pluck(LYRE[n - 1], .15 + i * LISTEN_GAP);
+      later(() => { setHint(i); setLit(n); }, 150 + i * LISTEN_GAP * 1000);
     });
-    later(() => { setHint(-1); setListening(false); setStatus('该你了。'); }, 100 + HERMES.length * LISTEN_GAP * 1000 + 300);
+    later(() => { setHint(-1); setLit(0); setListening(false); setStatus('该你了。'); }, 150 + HERMES.length * LISTEN_GAP * 1000 + 250);
   };
 
-  const retry = () => { setWon(false); setEntry([]); setMisses(0); setStatus('先听一遍，再按顺序把这四个音弹回来。'); };
+  const retry = () => { setWon(false); setEntry([]); setMisses(0); setStatus(startText()); };
 
-  // keys 1–7 pluck the strings
-  useKeys({ down: event => {
-    const n = /^(Digit|Numpad)([1-7])$/.exec(event.code)?.[2];
-    if (!n || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    event.preventDefault();
-    press(Number(n));
-  } }, [entry, won, misses]);
+  // Leaving the lyre half played wipes it, so it starts fresh next time. A won lyre stays won.
+  const shown = useRef(active);
+  useEffect(() => {
+    const left = shown.current && !active;
+    shown.current = active;
+    if (!left || won) return;
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    busy.current = false;
+    presses.current.clear();
+    setEntry([]);
+    setMisses(0);
+    setHint(-1);
+    setLit(0);
+    setListening(false);
+    setStatus(startText());
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div className="mini mini-lyre" data-won={won || undefined}>
+  // Keys 1–7 pluck the strings while the lyre is on screen. The poster's lyre also keeps quiet while a
+  // dialog it is not part of is open (the sheet has its own bench, which is inside its dialog).
+  const pressRef = useRef(press);
+  pressRef.current = press;
+  useEffect(() => {
+    if (!active) return;
+    const keydown = event => {
+      const n = /^(Digit|Numpad)([1-7])$/.exec(event.code)?.[2];
+      if (!n || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      const dialog = poster && document.querySelector('[aria-modal="true"]');
+      if (dialog && !dialog.contains(root.current)) return;
+      event.preventDefault();
+      pressRef.current(Number(n));
+    };
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [active, poster]);
+
+  // A note counts when the finger lifts, not when it lands, so a swipe that starts on a string still
+  // scrolls the page. Enter or Space on a focused string plays it too.
+  const stringEvents = n => ({
+    onPointerDown: event => { if (!event.button) presses.current.set(event.pointerId, { n, x: event.clientX, y: event.clientY }); },
+    onPointerMove: event => {
+      const from = presses.current.get(event.pointerId);
+      if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) >= 10) presses.current.delete(event.pointerId);
+    },
+    onPointerUp: event => {
+      const from = presses.current.get(event.pointerId);
+      presses.current.delete(event.pointerId);
+      if (from?.n === n) press(n);
+    },
+    onPointerCancel: event => { presses.current.delete(event.pointerId); },
+    onPointerLeave: event => { presses.current.delete(event.pointerId); },
+    onClick: event => { if (event.detail === 0) press(n); },
+  });
+
+  const score = className => <ol className={className} aria-label="谱面，四个音">{HERMES.map((_, i) => {
+    const n = entry[i];
+    return <li key={i} className={hint === i ? 'hint' : undefined} style={n ? { '--solfa': LYRE_COLORS[n - 1] } : undefined} data-filled={n ? '' : undefined}>{n ? LYRE[n - 1] : poster ? i + 1 : ''}</li>;
+  })}</ol>;
+
+  const strings = (className, stringClass) => <div className={className} role="group" aria-label="七根弦，也可以按键盘 1 到 7">
+    {LYRE.map((name, i) => <button key={name} type="button" className={lit === i + 1 ? `${stringClass} lit` : stringClass} style={{ '--solfa': LYRE_COLORS[i] }} aria-label={`第 ${i + 1} 根弦 ${name}`} {...stringEvents(i + 1)}>
+      <i key={rung?.n === i + 1 ? rung.id : 'still'} className={rung?.n === i + 1 ? 'rung' : undefined} /><b>{name}</b>
+    </button>)}
+  </div>;
+
+  // The win card is the only place the link to the full design document appears.
+  const egg = (className, linkClass, retryClass) => won && <div className={className} role="status">
+    <b>弹对了</b>
+    <span>re fa la sol，是游戏里学会的第一段旋律。<br />弹对的人能看到完整的策划案：</span>
+    <a className={linkClass} href={DESIGN_DOC} target="_blank" rel="noopener noreferrer">翻开《音律精灵》策划案 ↗</a>
+    <button className={retryClass} onClick={retry}>↻ 再弹一遍</button>
+  </div>;
+
+  if (poster) return <div className="pl" ref={root} data-won={won || undefined} data-listening={listening || undefined}>
+    <div className="pl-controls">
+      {score('pl-score')}
+      <button className="pl-listen" onClick={listen} disabled={listening || won}><span aria-hidden="true">▶</span> 听一遍</button>
+      <p className="pl-status" aria-live="polite">{status}</p>
+    </div>
+
+    <div className="pl-lyre">
+      <svg className="art pl-frame" viewBox="0 0 400 540" aria-hidden="true">
+        {/* the hard shadow: the frame's silhouette again, offset (a filter would repaint on every move) */}
+        <g className="pl-frame-shade" transform="translate(9 10)">
+          {[1, -1].map(side => <g key={side} transform={mirrored(side)}><path d={HORN} /><circle cx="40" cy="78" r="9" /></g>)}
+          <rect x="40" y="94" width="320" height="30" rx="14" />
+          {LYRE.map((name, i) => <circle key={name} cx={110 + i * 30} cy="94" r="7" />)}
+          <ellipse cx="200" cy="458" rx="156" ry="78" />
+          <rect x="96" y="398" width="208" height="16" rx="7" />
+        </g>
+        {/* two horns */}
+        {[1, -1].map(side => <g key={side} transform={mirrored(side)}>
+          <path d={HORN} fill={C.wood} />
+          <path className="thin" d="M70 330q-6-30 2-60M84 220q4-26-6-50" fill="none" />
+          <circle className="thin" cx="40" cy="78" r="9" fill={C.honey} />
+        </g>)}
+        {/* the yoke and its pegs */}
+        <rect x="40" y="94" width="320" height="30" rx="14" fill={C.honey} />
+        <rect className="ns" x="40" y="94" width="320" height="30" rx="14" fill="url(#pat-stripes)" />
+        {LYRE.map((name, i) => <circle key={name} className="thin" cx={110 + i * 30} cy="94" r="7" fill={C.cream} />)}
+        {/* tortoise-shell body */}
+        <ellipse cx="200" cy="458" rx="156" ry="78" fill={C.bark} />
+        <path className="thin" d="M200 402l34 18v38l-34 18l-34-18v-38zM166 420l-46-6l-34 30M234 420l46-6l34 30M166 458l-50 18l-10 30M234 458l50 18l10 30M200 476v56" fill="none" />
+        <path className="thin hl" d="M70 440q20-30 60-42" fill="none" />
+        <rect x="96" y="398" width="208" height="16" rx="7" fill={C.honey} />
+        <circle className="thin" cx="200" cy="458" r="12" fill="#3aa58f" />
+      </svg>
+      {strings('pl-strings', 'pl-string')}
+    </div>
+
+    {egg('pl-egg', 'ps-btn ps-btn-gold', 'ps-btn ps-btn-ghost')}
+  </div>;
+
+  return <div className="mini mini-lyre" ref={root} data-won={won || undefined}>
     <div className="mini-head"><span>让里拉响起</span><span>谱面 <b>{Math.min(entry.length, HERMES.length)} / {HERMES.length}</b></span></div>
     <div className="lyre-bench">
-      <ol className="lyre-score" aria-label="谱面">{HERMES.map((_, i) => {
-        const n = entry[i];
-        return <li key={i} className={hint === i ? 'hint' : undefined} style={n ? { '--solfa': LYRE_COLORS[n - 1] } : undefined} data-filled={n ? '' : undefined}>{n ? LYRE[n - 1] : ''}</li>;
-      })}</ol>
-      <div className="lyre-strings" role="group" aria-label="七根弦，也可以按键盘 1 到 7">
-        {LYRE.map((name, i) => <button key={name} type="button" className="lyre-string" style={{ '--solfa': LYRE_COLORS[i] }} aria-label={`第 ${i + 1} 根弦 ${name}`}
-          onPointerDown={event => { event.preventDefault(); press(i + 1); }}
-          onClick={event => { if (event.detail === 0) press(i + 1); }}>
-          <i key={rung?.n === i + 1 ? rung.id : 'still'} className={rung?.n === i + 1 ? 'rung' : undefined} /><b>{name}</b>
-        </button>)}
-      </div>
+      {score('lyre-score')}
+      {strings('lyre-strings', 'lyre-string')}
     </div>
     <div className="mini-foot">
       <button className="game-button" onClick={listen} disabled={listening || won}>▶ 听一遍</button>
       <p className="mini-status" aria-live="polite">{status}</p>
     </div>
-    {won && <div className="mini-result lyre-result" role="status">
-      <b>弹对了</b>
-      <span>re fa la sol，是游戏里学会的第一段旋律。<br />弹对的人能看到完整的策划案：</span>
-      <a className="game-button primary" href={DESIGN_DOC} target="_blank" rel="noopener noreferrer">翻开《音律精灵》策划案 ↗</a>
-      <button className="game-button" onClick={retry}>↻ 再弹一遍</button>
-    </div>}
+    {egg('mini-result lyre-result', 'game-button primary', 'game-button')}
   </div>;
 }
 
@@ -603,3 +720,6 @@ export default function MiniGame({ kind, onWin }) {
   const Game = { wind: WindRide, fire: FireTest, reel: ReelIn, tune: TuneUp, lyre: LyreBench }[kind];
   return <div className="mini-host" ref={ref} tabIndex={-1}>{Game && <Game onWin={onWin} />}</div>;
 }
+
+// The homepage's No.01 poster draws the same lyre game at poster size: <LyreBench variant="poster" active={…} />.
+export { LyreBench };

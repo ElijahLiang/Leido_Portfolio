@@ -1,16 +1,39 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { at } from '../base.js';
-import { zones as chapters } from '../game/world';
+import { contact } from '../works.js';
+import './site-nav.css';
+
+// The header's links. An arrow marks the pages that sit outside the pad and the list.
+const links = [
+  { label: '首页', href: at('/') },
+  { label: '作品列表', href: at('/games') },
+  { label: 'AI 叙事研究', arrow: true, href: at('/ai-agent-game.html') },
+  { label: '联系我', arrow: true, href: at('/#contact') },
+];
+
+// The Menu's four places, numbered like chapters.
+const places = [
+  { mark: 'I', label: '首页', href: at('/') },
+  { mark: 'II', label: '作品列表', href: at('/games') },
+  { mark: 'III', label: '关于我', href: at('/#about') },
+  { mark: 'IV', label: '联系我', href: at('/#contact') },
+];
+
+const trim = path => path.replace(/\/$/, '');
 
 export function Menu({ close, navigate }) {
   const dialogRef = useRef(null);
+  const onClose = useRef(close);
+  onClose.current = close;
+  // Focus goes back to whoever opened the Menu. Read it while rendering: once the page behind
+  // turns inert, the browser has already taken focus off that button.
+  const [previous] = useState(() => document.activeElement);
   useEffect(() => {
-    const previous = document.activeElement;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialogRef.current.querySelector('button').focus();
     const keydown = event => {
-      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key === 'Escape') { event.preventDefault(); onClose.current(); }
       if (event.key === 'Tab') {
         const items = [...dialogRef.current.querySelectorAll('a, button')];
         const first = items[0], last = items[items.length - 1];
@@ -20,16 +43,29 @@ export function Menu({ close, navigate }) {
     };
     document.addEventListener('keydown', keydown);
     return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', keydown); previous?.focus(); };
-  }, [close]);
-  return <div className="menu-overlay" id="site-menu" role="dialog" aria-modal="true" aria-label="网站导航" ref={dialogRef}>
-    <div className="menu-header"><a className="wordmark" href={at('/')}>Leido.</a><button onClick={close} className="menu-toggle">合上 ×</button></div>
-    <nav>{chapters.map((chapter, i) => <a key={chapter.id} href={at(`/#${chapter.id}`)} style={{ '--order': i }} onClick={() => navigate()}><small>{chapter.chapter}.</small><span>{chapter.label}</span><b>↗</b></a>)}<a href={at('/games')} style={{ '--order': 4 }}><small>V.</small><span>完整游戏作品集</span><b>↗</b></a></nav>
-    <a className="menu-research" href={at('/ai-agent-game.html')}>AI 叙事玩法研究 · 四个子案例 ↗</a><a className="menu-email" href="mailto:erioleiono@gmail.com">erioleiono@gmail.com ↗</a>
+  }, [previous]);
+  return <div className="sn-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="网站导航" ref={dialogRef}>
+    <div className="sn-menu-top">
+      <a className="sn-mark" href={at('/')} aria-label="Leido 首页">Leido<em>.</em></a>
+      <button className="sn-toggle" onClick={close}>合上 ×</button>
+    </div>
+    <nav className="sn-menu-nav">{places.map((place, i) => <a key={place.mark} href={place.href} style={{ '--order': i }} onClick={() => navigate?.()}>
+      <small>{place.mark}.</small><span>{place.label}</span><b aria-hidden="true">↗</b>
+    </a>)}</nav>
+    <p className="sn-menu-more">
+      <a href={at('/ai-agent-game.html')}>AI 叙事玩法研究 · 四个小实验 ↗</a>
+      <a href={`mailto:${contact.email}`}>{contact.email} ↗</a>
+    </p>
   </div>;
 }
 
-
 export function Header({ onMenu }) {
-  return <header className="site-header"><a className="wordmark" href={at('/')} aria-label="Leido 首页">Leido.</a><nav className="desktop-nav" aria-label="主导航">{chapters.slice(1).map(chapter => <a key={chapter.id} href={at(`/#${chapter.id}`)}>{chapter.label} <span>↗</span></a>)}<a href={at('/ai-agent-game.html')}>研究项目 <span>↗</span></a><a href={at('/games')}>完整作品集 <span>↗</span></a></nav><button className="menu-toggle" onClick={onMenu} aria-haspopup="dialog" aria-controls="site-menu">目录 +</button></header>;
+  const here = trim(window.location.pathname);
+  return <header className="sn-header">
+    <a className="sn-mark" href={at('/')} aria-label="Leido 首页">Leido<em>.</em></a>
+    <nav className="sn-nav" aria-label="主导航">{links.map(link => <a key={link.href} href={link.href} aria-current={trim(link.href) === here ? 'page' : undefined}>
+      {link.label}{link.arrow && <span aria-hidden="true"> ↗</span>}
+    </a>)}</nav>
+    <button className="sn-toggle" onClick={onMenu} aria-haspopup="dialog" aria-controls="site-menu">目录 +</button>
+  </header>;
 }
-

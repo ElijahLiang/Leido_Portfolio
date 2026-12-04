@@ -1,0 +1,260 @@
+/* ==========================================================================
+   The mini-games: the stall demos (乘风, 荒地辨火, 收一条鱼, 调律智械, 让里拉响起)
+   and the big lyre on the No.01 poster. The demo rules came over unchanged
+   from game.css, the old planet's stylesheet, and the poster lyre's .pl rules
+   from the poster-scroll prototype; both were deleted in the clean-up.
+   ========================================================================== */
+
+/* ---------- stall demos ---------- */
+
+.mini-host { position: absolute; inset: 0; outline: none; }
+.mini {
+  --paper: #f5ecd7;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+  font: 16px var(--font-body);
+  color: var(--paper);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mini-head { display: flex; justify-content: space-between; gap: 12px; color: var(--stage); }
+.mini-head span:first-child { font: italic 19px var(--font-serif); }
+.mini-head b { font-weight: 400; color: var(--paper); }
+.mini-status { min-height: 1.6em; font-size: 15px; line-height: 1.6; color: #e9dfc8; }
+.mini-foot { display: flex; align-items: center; gap: 14px; }
+.mini-foot .mini-status { flex: 1; }
+.mini .game-button { color: var(--ink); background: var(--paper); border-color: var(--ink); box-shadow: 2px 3px 0 #0003; }
+.mini .game-button.primary { background: var(--stage); color: var(--ink); }
+.mini-result {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  text-align: center;
+  background: #2b3454d9;
+  animation: fade-in .3s;
+}
+.mini-result b { font: italic 400 56px/1 var(--font-serif); color: var(--gold); animation: bump .6s var(--ease-out); }
+.mini-result span { font-size: 16px; }
+
+.mini-wind { background: radial-gradient(circle at 70% 0, #6b5488, transparent 70%), #3b2f4f; }
+.wind-stage { position: relative; flex: 1; min-height: 110px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 10px; background: linear-gradient(#f7d9c6, #e9c1d2 45%, #b9a3d8); }
+.wind-stage::after { content: ''; position: absolute; left: 22%; width: 32%; bottom: -2px; height: 10%; background: #8fb07e; border: 1.5px solid var(--ink); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.wind-scale i { position: absolute; left: 0; bottom: calc(10% + var(--m) * 82%); width: 100%; padding-left: 8px; font: italic 13px/1 var(--font-serif); color: #6b5a7a; border-bottom: 1px dashed #6b5a7a44; }
+.wind-ledge { position: absolute; z-index: 1; left: 56%; width: 30%; bottom: calc(10% + var(--goal) * 82% - 14px); height: 14px; background: #8fb07e; border: 1.5px solid var(--ink); border-radius: 7px 7px 50% 50% / 7px 7px 100% 100%; box-shadow: 0 10px 0 -2px #a593c4; }
+.wind-ledge span { position: absolute; left: 50%; top: 100%; translate: -50% 12px; font: italic 14px var(--font-serif); color: var(--ink); white-space: nowrap; }
+.wind-vent { position: absolute; z-index: 1; left: 38%; bottom: calc(10% - 4px); width: 46px; height: 14px; translate: -50% 0; background: #a99abc; border: 1.5px solid var(--ink); border-radius: 50% 50% 8px 8px; box-shadow: 0 -4px 16px var(--lane); }
+.wind-column { position: absolute; left: 38%; bottom: 10%; width: 40px; height: calc(var(--col, 0) * 82%); translate: -50% 0; background: linear-gradient(to top, color-mix(in srgb, var(--lane) 75%, transparent), transparent); border-radius: 20px 20px 0 0; transition: height .2s; }
+.wind-ring { position: absolute; left: 38%; width: 54px; height: 14px; translate: -50% 50%; border: 2.5px solid var(--lane); border-radius: 50%; animation: wind-ring .5s ease-out forwards; }
+@keyframes wind-ring { from { bottom: 10%; opacity: .3; } 80% { opacity: 1; } to { bottom: calc(10% + var(--h) * 82%); opacity: 0; } }
+.wind-spirit { position: absolute; z-index: 2; left: 38%; bottom: calc(10% + var(--y, 0) * 82% - 4px); translate: -50% 0; }
+.mini-wind[data-phase="landed"] .wind-spirit, .mini-wind[data-phase="won"] .wind-spirit { left: 71%; transition: left .7s var(--ease-out); }
+.wind-umbrella { transform-origin: 23px 40px; transition: transform .25s var(--ease-out), opacity .2s; }
+.mini-wind:not([data-glide="true"]) .wind-umbrella { opacity: 0; transform: scale(.3); }
+.wind-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wind-card { display: grid; gap: 1px; padding: 7px 12px 7px 18px; text-align: left; font: 14px/1.4 var(--font-body); color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; box-shadow: inset 6px 0 0 var(--lane); cursor: pointer; transition: translate .15s, background .2s; }
+.wind-card b { font: italic 400 19px var(--font-serif); }
+.wind-card small { font-size: 12px; color: #7a6558; }
+.wind-card:hover:not(:disabled), .wind-card:focus-visible { translate: 0 -2px; outline: none; }
+.wind-card.on { background: color-mix(in srgb, var(--lane) 35%, var(--paper)); }
+.wind-card:disabled { cursor: default; }
+.wind-card:disabled:not(.on) { opacity: .55; }
+
+.mini-fire { background: radial-gradient(ellipse 80% 40% at 50% 112%, #4a3a52 60%, transparent 61%), radial-gradient(ellipse 60% 30% at 10% 105%, #3d3b5e 60%, transparent 61%), linear-gradient(#232a47, #343d64); }
+.fires { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 9%; padding-bottom: 6px; }
+.fire { display: grid; justify-items: center; gap: 4px; padding: 10px 12px 6px; color: var(--paper); background: none; border: 1.5px dashed transparent; border-radius: 14px; cursor: pointer; font: 16px var(--font-body); }
+.fire svg { opacity: .2; transform-origin: 50% 100%; transition: opacity .06s, filter .06s; }
+.fire.on svg { opacity: 1; filter: drop-shadow(0 0 14px #e8a05e); }
+.fire.cold svg { opacity: .6; filter: hue-rotate(200deg) saturate(.8) drop-shadow(0 0 10px #b6a4d0); }
+.fire.right svg { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 22px var(--gold)); animation: flicker .3s ease-in-out infinite alternate; }
+.fire i { width: 64px; height: 12px; background: #8a5a3c; border: 1.5px solid var(--ink); border-radius: 6px; }
+.fire:hover, .fire:focus-visible { border-color: var(--stage); outline: none; }
+
+.mini-reel { background: #3e6f7d; }
+.sea { position: relative; flex: 1; min-height: 90px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 10px; background: linear-gradient(#f3e2c0 0 30%, #7db3bd 30%, #4c8794 70%, #2f5d6b); }
+.sea::after { content: ''; position: absolute; left: 0; right: 0; top: calc(30% - 6px); height: 12px; background: radial-gradient(circle at 10px 0, #7db3bd 9px, transparent 9.5px) 0 0 / 20px 12px repeat-x; }
+.sea::before { content: ''; position: absolute; z-index: 1; left: -4%; top: -6%; width: 16%; height: 5px; background: #8a5a3c; border-radius: 3px; rotate: 32deg; transform-origin: 0 0; }
+.rod-line {
+  position: absolute;
+  left: 7%;
+  top: 6%;
+  width: calc((3 + var(--line, 100) * .72) * 1%);
+  height: calc(54% + var(--bob, 0px));
+  background: linear-gradient(to bottom left, transparent calc(50% - 1px), #3d2f2b 50%, transparent calc(50% + 1px));
+}
+.fish { position: absolute; left: calc((10 + var(--line, 100) * .72) * 1%); top: calc(60% + var(--bob, 0px)); translate: -4px -50%; }
+.meters { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.meter { position: relative; display: block; height: 12px; border: 1.5px solid var(--paper); border-radius: 99px; overflow: hidden; }
+.meter i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: 99px; }
+.meter.tension b { position: absolute; left: 25%; width: 50%; inset-block: 0; background: #8fb07e55; }
+.meter.tension i { width: calc(var(--tension, 30) * 1%); background: var(--paper); }
+.meter.line i { width: calc(var(--line, 100) * 1%); background: var(--stage); }
+.mini-reel[data-warn="warn"] .meter.tension i { background: var(--gold); }
+.mini-reel[data-warn="danger"] .meter.tension i { background: #cf6e52; }
+.mini-reel[data-warn="danger"] .sea { animation: shake .1s steps(2) infinite; }
+.mini-reel[data-holding="true"] .reel-button { translate: 0 2px; box-shadow: none; }
+.reel-button { touch-action: none; }
+
+.mini-tune { background: radial-gradient(circle at 82% 50%, #5b4a80, transparent 60%), #2f2a4a; }
+.tune-stage { flex: 1; display: flex; align-items: center; gap: 14px; min-height: 80px; }
+.lane { position: relative; flex: 1; height: 64px; overflow: hidden; border-block: 1.5px dashed #f5ecd755; background: repeating-linear-gradient(90deg, #f5ecd70d 0 2px, transparent 2px 48px); }
+.hit-ring { position: absolute; left: 16%; top: 50%; width: 46px; height: 46px; translate: -50% -50%; border: 2.5px solid var(--stage); border-radius: 50%; scale: calc(1 + var(--pulse, 0) * .14); transition: scale .08s; }
+.note { position: absolute; left: 120%; top: 50%; width: 22px; height: 22px; translate: -50% -50%; background: var(--stage); border: 1.5px solid var(--paper); border-radius: 50% 50% 50% 0; rotate: -45deg; }
+.mini-tune:not([data-phase="playing"]):not([data-phase="full"]) .note { opacity: 0 !important; }
+.judge { position: absolute; left: 16%; top: 2px; translate: -50% 0; font: italic 400 20px var(--font-serif); color: var(--gold); animation: judge .5s forwards; }
+@keyframes judge { from { scale: 1.4; } to { translate: -50% -14px; opacity: 0; } }
+.robot { --eye: #cf6e52; }
+.robot svg .eye { fill: var(--eye); }
+.mini-tune[data-phase="playing"] .robot { animation: robot-glitch .3s steps(2) infinite; }
+.mini-tune[data-phase="full"] .robot { --eye: var(--gold); animation: robot-glitch .5s steps(2) infinite; }
+.mini-tune[data-phase="won"] .robot { --eye: #8fb07e; animation: bob 1.4s ease-in-out infinite; }
+@keyframes robot-glitch { 50% { translate: 3px -2px; rotate: 3deg; } }
+.energy-bar { display: block; height: 10px; border: 1.5px solid var(--paper); border-radius: 99px; overflow: hidden; }
+.energy-bar i { display: block; height: 100%; width: calc(var(--energy, 0) * 1%); background: linear-gradient(90deg, var(--stage), var(--gold)); transition: width .2s; }
+.mini-tune[data-phase="full"] .energy-bar i { animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: .5; } }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes bump { 40% { scale: 1.5; color: var(--accent); } }
+@keyframes flicker { 0% { transform: scale(.94, 1.04) skewX(-3deg); } 100% { transform: scale(1.04, .94) skewX(3deg); } }
+@keyframes shake { 50% { translate: 2px -2px; } }
+@keyframes bob { 50% { translate: 0 -6px; } }
+
+@media (max-width: 760px) {
+  .mini { padding: 10px 12px; }
+  .mini-result b { font-size: 38px; }
+  .fire i { width: 44px; }
+  .fires svg { width: 52px; height: 62px; }
+  .fish svg { width: 52px; height: 30px; }
+  .wind-card { padding: 5px 8px 5px 14px; }
+  .wind-card b { font-size: 16px; }
+  .wind-card small { display: none; }
+  .mini-foot { flex-wrap: wrap; gap: 8px; }
+  .lyre-score li { width: 40px; height: 34px; }
+}
+
+/* ---------- 音律精灵 · 让里拉响起 ---------- */
+
+.mini-lyre { background: radial-gradient(circle at 50% 0, #4d4f86, transparent 65%), #262c4f; }
+.lyre-bench { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 10px; }
+.lyre-score { display: flex; justify-content: center; gap: 10px; list-style: none; }
+.lyre-score li { display: grid; place-items: center; width: 46px; height: 40px; font: italic 15px var(--font-serif); color: var(--ink); background: #f5ecd712; border: 1.5px dashed #f5ecd780; border-radius: 8px; transition: translate .15s var(--ease-out); }
+.lyre-score li[data-filled] { background: var(--solfa); border: 1.5px solid var(--ink); }
+.lyre-score li.hint { border: 1.5px solid var(--gold); background: #e8bb5e40; translate: 0 -4px; }
+.mini-lyre[data-won] .lyre-score li { box-shadow: 0 0 0 3px var(--gold); }
+.lyre-strings {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: min(100%, 330px);
+  min-height: 90px;
+  margin: 0 auto;
+  background: #f5ecd70d;
+  border: 8px solid #b47c55;
+  border-top: 7px solid var(--gold);
+  border-bottom: 0;
+  border-radius: 22px 22px 46% 46% / 22px 22px 30px 30px;
+}
+.lyre-string { position: relative; padding: 0; background: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lyre-string i { position: absolute; left: calc(50% - 1.5px); top: 0; bottom: 24px; width: 3px; background: #f5ecd7cc; }
+.lyre-string:hover i, .lyre-string:focus-visible i { background: var(--solfa); }
+.lyre-string i.rung { background: var(--solfa); box-shadow: 0 0 8px var(--solfa); animation: string-ring .5s steps(10, end); }
+.lyre-string b { position: absolute; left: 0; right: 0; bottom: 4px; font: italic 14px var(--font-serif); color: var(--paper); text-align: center; }
+.lyre-string:focus-visible { outline: 2px dashed var(--gold); outline-offset: -4px; }
+@keyframes string-ring { 10% { translate: 3px 0; } 30% { translate: -3px 0; } 50% { translate: 2px 0; } 70% { translate: -1px 0; } 100% { translate: 0 0; } }
+.lyre-result span { line-height: 1.7; }
+.lyre-result .game-button { text-decoration: none; }
+
+/* While Hermes plays, the string he is playing lights up, so the lyre also works with the sound off. */
+.lyre-string.lit i { background: var(--solfa); box-shadow: 0 0 8px var(--solfa); }
+
+/* ---------- the lyre on the No.01 poster ---------- */
+
+.pl > * { pointer-events: auto; }
+.pl-controls, .pl-lyre, .pl-egg { translate: 0 calc((1 - var(--q)) * var(--qb, 1.1) * var(--qtravel)); }
+.pl { position: absolute; inset: 0; pointer-events: none; }
+.pl-controls { --qb: 1.2; position: absolute; left: 4.5vw; top: 54vh; width: 40vw; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 18px; }
+.pl-score { display: flex; gap: 10px; list-style: none; }
+.pl-score li {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 56px;
+  font: italic 22px var(--font-serif);
+  color: #fbf5e880;
+  background: #fbf5e812;
+  border: 2.5px dashed #fbf5e880;
+  border-radius: 12px;
+  transition: translate .15s var(--ease-out), background .15s;
+}
+.pl-score li[data-filled] { color: var(--ink); background: var(--solfa); border: 2.5px solid var(--ink); box-shadow: 3px 4px 0 var(--shade); }
+.pl-score li.hint { border: 2.5px solid var(--honey); background: #e8bb5e55; color: var(--cream); translate: 0 -6px; }
+.pl[data-won] .pl-score li { box-shadow: 0 0 0 4px var(--honey), 3px 4px 0 4px var(--shade); }
+.pl-listen { justify-self: start; display: inline-flex; gap: 8px; align-items: center; padding: 12px 20px; font: 18px/1 var(--font-body); color: var(--ink); background: var(--honey); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 4px 5px 0 var(--shade); cursor: pointer; transition: translate .2s var(--ease-out), box-shadow .2s; }
+.pl-listen:hover, .pl-listen:focus-visible { translate: -2px -3px; box-shadow: 6px 8px 0 var(--shade); }
+.pl-listen:disabled { opacity: .55; cursor: default; translate: none; }
+.pl-status { grid-column: 1 / -1; min-height: 1.7em; font-size: 18px; color: var(--honey); }
+
+.pl-lyre { --qb: 1.45; position: absolute; left: 49vw; top: 5vh; height: 93vh; aspect-ratio: 400 / 540; }
+.pl-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-frame .pl-frame-shade :is(path, rect, circle, ellipse) { fill: var(--shade); stroke: var(--shade); }
+.pl-strings { position: absolute; left: 23.75%; right: 23.75%; top: 22.6%; height: 54%; display: grid; grid-template-columns: repeat(7, 1fr); }
+.pl-string { position: relative; padding: 0; background: none; border: 0; cursor: pointer; touch-action: pan-y; }
+.pl-string i { position: absolute; left: calc(50% - 2.5px); top: 0; bottom: 0; width: 5px; border-radius: 3px; background: var(--cream); box-shadow: 0 0 0 1.5px var(--ink); transition: background .2s; }
+.pl-string:hover i, .pl-string:focus-visible i, .pl-string.lit i { background: var(--solfa); }
+.pl-string.lit i { box-shadow: 0 0 0 1.5px var(--ink), 0 0 22px 6px var(--solfa); }
+.pl-string i.rung { background: var(--solfa); box-shadow: 0 0 0 1.5px var(--ink), 0 0 18px 4px var(--solfa); animation: pl-ring .6s linear; }
+@keyframes pl-ring { 0% { transform: translateX(-5px); } 10% { transform: translateX(5px); } 20% { transform: translateX(-4px); } 32% { transform: translateX(3.5px); } 45% { transform: translateX(-2.5px); } 60% { transform: translateX(1.6px); } 78% { transform: translateX(-.8px); } 100% { transform: none; } }
+.pl-string b { position: absolute; left: 50%; bottom: -46px; translate: -50% 0; padding: 2px 7px 3px; font: italic 17px/1 var(--font-serif); color: var(--ink); background: var(--solfa); border: 2px solid var(--ink); border-radius: 8px; white-space: nowrap; }
+.pl-string:focus-visible { outline: 3px dashed var(--honey); outline-offset: 5px; border-radius: 999px; }
+
+.pl-egg {
+  --qb: 1.2;
+  position: absolute;
+  z-index: 9;
+  left: 4.5vw;
+  top: 50vh;
+  width: min(40vw, 560px);
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 22px 26px 26px;
+  color: var(--ink);
+  background: var(--honey);
+  background-image: var(--grain);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 12px 14px 0 var(--shade);
+  rotate: -1.5deg;
+  animation: pl-pop .5s var(--ease-out);
+}
+.pl-egg b { font: italic 400 64px/1 var(--font-serif); }
+.pl-egg span { font-size: 18px; line-height: 1.7; }
+.pl-egg .ps-btn { --shade: var(--ink); }
+.pl-egg .ps-btn-ghost { color: var(--ink); }
+.pl[data-won] .pl-controls { visibility: hidden; }
+.pl[data-won] ~ .elf-moves { visibility: hidden; }
+@keyframes pl-pop { from { scale: .6; opacity: 0; } }
+
+@media (max-width: 760px), (max-aspect-ratio: 3/4) {
+  .pl-controls { left: 16px; right: 16px; width: auto; top: calc(76px + 11.5vw + 96px); grid-template-columns: auto auto; justify-content: start; gap: 8px 12px; }
+  .pl-score { gap: 6px; }
+  .pl-score li { width: 44px; height: 40px; font-size: 17px; border-radius: 9px; }
+  .pl-listen { padding: 9px 14px; font-size: 15px; }
+  .pl-status { font-size: 15px; min-height: 1.5em; }
+  .pl-lyre { left: 50%; margin-left: calc(min(90vw, 56vh * .74) / -2 - 8px); top: auto; bottom: 6vh; height: auto; width: min(90vw, 56vh * .74); }
+  .pl-string b { bottom: -34px; font-size: 13px; padding: 2px 5px; }
+  .pl-egg { left: 16px; right: 16px; width: auto; top: 30vh; padding: 16px 18px 18px; }
+  .pl-egg b { font-size: 46px; }
+  .pl-egg span { font-size: 15px; }
+}
+
+/* A note counts when the finger lifts; a vertical swipe that starts on a string scrolls the page instead. */
+.lyre-strings .lyre-string, .pl-strings .pl-string { touch-action: pan-y; }

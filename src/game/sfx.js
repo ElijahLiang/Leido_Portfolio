@@ -96,6 +96,11 @@ const sounds = {
   fold: () => hiss({ duration: .22, volume: .3, from: 1600, to: 500, type: 'bandpass', q: .9, attack: .05 }),
   // A pop-up card flicks upright, once for each delay in seconds.
   rise: delays => delays.forEach(at => hiss({ at, duration: .13, volume: .35, from: 700, to: 2600, type: 'bandpass', q: 1.2, attack: .03 })),
+  // A sheet comes off the pad: a few dry crackles and one short rip.
+  tear: () => {
+    for (let j = 0; j < 5; j++) hiss({ at: Math.random() * .08, duration: .015 + Math.random() * .02, volume: .05 + Math.random() * .06, from: 6500, to: 2800, type: 'highpass' });
+    hiss({ at: .02, duration: .18, volume: .25, from: 1800, to: 600, type: 'bandpass', q: 1.1, attack: .02 });
+  },
   rocket: () => { hiss({ duration: 1.6, volume: .28, from: 300, to: 4000 }); tone(80, { to: 520, duration: 1.4, volume: .08, type: 'sawtooth' }); },
 };
 

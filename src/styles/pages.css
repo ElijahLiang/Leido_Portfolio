@@ -18,7 +18,12 @@
   --accent: #cf6e52;
   --accent-2: #e8bb5e;
   --honey: #e8bb5e;
+  --clay: #cf6e52;
   --leaf: #8fb07e;
+  /* The work's own poster colour from the homepage, its hard-shadow colour, and the type on it. */
+  --work: #3d2f2b;
+  --work-shade: #3d2f2b;
+  --work-ink: #fbf5e8;
   --line: color-mix(in srgb, var(--text) 22%, transparent);
   --shadow: color-mix(in srgb, var(--ink) 82%, transparent);
   --body: 'LXGW WenKai Screen', 'Kaiti SC', 'STKaiti', 'PingFang SC', 'Microsoft YaHei', serif;
@@ -31,17 +36,17 @@
 }
 
 /* 天空岛 — dusk-pink paper and lilac ink */
-:root[data-page="sky-studio"] { --paper: #f3e4e6; --card: #fcf6f6; --muted: #7b6578; --accent: #8a5f9e; --accent-2: #e8a96a; }
-/* 丢失的光明 — a dusk-and-lantern night page */
-:root[data-page="lost-light"] { --paper: #2b3454; --card: #36406a; --text: #f5ecd7; --muted: #bfc2da; --accent: #e8bb5e; --accent-2: #cf6e52; --shadow: #1c2238; color-scheme: dark; }
+:root[data-page="sky-studio"] { --paper: #f3e4e6; --card: #fcf6f6; --muted: #7b6578; --accent: #8a5f9e; --accent-2: #e8a96a; --work: #ee93bb; --work-shade: #47224f; --work-ink: #47224f; }
+/* 丢失的光明 — a dusk-and-lantern night page; its work colour is the flame, because the paper is dark */
+:root[data-page="lost-light"] { --paper: #2b3454; --card: #36406a; --text: #f5ecd7; --muted: #bfc2da; --accent: #e8bb5e; --accent-2: #cf6e52; --shadow: #1c2238; --work: #f2772c; --work-shade: #000000; --work-ink: #3d2f2b; color-scheme: dark; }
 /* 上岸 — sand paper and sea ink */
-:root[data-page="tide-echo"] { --paper: #f3e7cf; --card: #fbf5e8; --accent: #3f7d8a; --accent-2: #e8a96a; }
+:root[data-page="tide-echo"] { --paper: #f3e7cf; --card: #fbf5e8; --accent: #3f7d8a; --accent-2: #e8a96a; --work: #1c80a3; --work-shade: #06344a; }
 /* 智械驯服专家 — lilac staff paper */
-:root[data-page="rhythm"] { --paper: #ece4f0; --card: #fbf7fb; --muted: #74627e; --accent: #8a63b8; --accent-2: #e8bb5e; }
+:root[data-page="rhythm"] { --paper: #ece4f0; --card: #fbf7fb; --muted: #74627e; --accent: #8a63b8; --accent-2: #e8bb5e; --work: #4b2e92; --work-shade: #170c3d; }
 /* 鸿山博物馆 — museum sage with a cinnabar seal */
-:root[data-page="museum"] { --paper: #e3e6d1; --card: #f7f6ec; --text: #2f3a2e; --muted: #5d6b5a; --accent: #a8432f; }
+:root[data-page="museum"] { --paper: #e3e6d1; --card: #f7f6ec; --text: #2f3a2e; --muted: #5d6b5a; --accent: #a8432f; --work: #b4361e; --work-shade: #420e04; }
 /* 音律精灵 — parchment, with the teal and gold of the mosaic in Apollo's court */
-:root[data-page="music-elf"] { --paper: #efe6d2; --card: #fbf6ea; --muted: #6d6152; --accent: #2f6f73; --accent-2: #e8bb5e; }
+:root[data-page="music-elf"] { --paper: #efe6d2; --card: #fbf6ea; --muted: #6d6152; --accent: #2f6f73; --accent-2: #e8bb5e; --work: #1c4a4f; --work-shade: #081d20; }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--paper); }
@@ -61,7 +66,9 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 ::selection { background: var(--honey); color: var(--ink); }
 :focus-visible { outline: 2px dashed var(--accent); outline-offset: 5px; }
 
-/* ---------- navigation: a paper strip with a scalloped edge ---------- */
+/* ---------- navigation: a paper strip with the work's colour along the top and a scalloped edge ----------
+   One row: the "Leido." pill and the work's number on the left, then 作品列表, the other works and 联系我.
+   When the row no longer fits, the other works drop to a row of their own that scrolls sideways. */
 
 .global-nav {
   position: relative;
@@ -70,13 +77,15 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 22px;
-  padding: 20px 5.5%;
+  padding: 14px 5.5%;
   font-size: 15px;
+  line-height: 20px;
   color: var(--text);
   background: var(--card);
+  border-top: 6px solid var(--work);
   border-bottom: 1.5px solid var(--ink);
 }
-:root[data-page="lost-light"] .global-nav { border-color: var(--text); }
+:root[data-page="lost-light"] .global-nav { border-bottom-color: var(--text); }
 .global-nav::after {
   content: '';
   position: absolute;
@@ -86,15 +95,66 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   height: 9px;
   background: radial-gradient(circle at 9px 0, var(--card) 7.5px, var(--ink) 8px, transparent 9.5px) 0 0 / 18px 9px repeat-x;
 }
-.global-nav a:first-child { margin-right: auto; font: 30px/1 var(--serif); }
-.global-nav a:first-child::before { content: '❦ '; font-size: .6em; color: var(--accent); }
-.global-nav a:not(:first-child) { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat; transition: background-size .35s var(--ease), color .2s; }
-.global-nav a:not(:first-child):hover { color: var(--accent); background-size: 100% 2px; }
+
+/* "Leido." is the same cream wordmark pill as on the homepage, with the full stop in clay. */
+.nav-mark {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 15px 3px;
+  font: 26px/1 var(--serif);
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: translate .15s var(--ease), box-shadow .15s var(--ease);
+}
+.nav-mark em { font-style: normal; color: var(--clay); }
+.nav-mark:hover { translate: -1px -1px; box-shadow: 4px 5px 0 var(--ink); }
+.nav-mark:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--ink); }
+/* On the night page an ink shadow would vanish into the paper, so the pill casts the work's black. */
+:root[data-page="lost-light"] .nav-mark { box-shadow: 3px 4px 0 var(--work-shade); }
+:root[data-page="lost-light"] .nav-mark:hover { box-shadow: 4px 5px 0 var(--work-shade); }
+:root[data-page="lost-light"] .nav-mark:active { box-shadow: 1px 1px 0 var(--work-shade); }
+
+/* The work's number on a pill of its poster colour. */
+.nav-no {
+  margin-right: auto;
+  padding: 2px 10px;
+  font: italic 18px/1.25 var(--serif);
+  white-space: nowrap;
+  color: var(--work-ink);
+  background: var(--work);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+.nav-works { display: contents; }
+
+/* Links are 36px tall for a mouse and 44px for a finger; the underline stays just under the words. */
+.global-nav a:not(.nav-mark) {
+  --pad: 8px;
+  padding-block: var(--pad);
+  white-space: nowrap;
+  background: linear-gradient(var(--accent), var(--accent)) 0 calc(100% - var(--pad) + 3px) / 0 2px no-repeat;
+  transition: background-size .35s var(--ease), color .2s;
+}
+.global-nav a:not(.nav-mark):hover { color: var(--accent); background-size: 100% 2px; }
+@media (pointer: coarse) { .global-nav a:not(.nav-mark) { --pad: 12px; } }
 
 /* ---------- shared pieces ---------- */
 
 .wrap { width: min(1180px, 89%); margin: auto; }
 .eyebrow { display: block; font: italic 18px var(--serif); letter-spacing: .5px; color: var(--accent); }
+
+/* Hero titles get the homepage posters' cut-letter edge: an ink outline under the fill and a hard
+   shadow in the work's dark colour. Each page keeps its own size and colour. The :root raises the
+   rule above the pages' own `.hero h1`, which comes later. A second title line (a span) takes the
+   same edge; the small English name (the em) stays plain, like the posters' Latin kickers, and keeps
+   any shadow its page gives it. */
+:root .poster-title { -webkit-text-stroke: .025em var(--ink); paint-order: stroke fill; text-shadow: .03em .035em 0 var(--work-shade); }
+.poster-title em { -webkit-text-stroke-width: 0; text-shadow: none; }
 
 /* A picture in a cream mat with a warm-ink edge */
 .matted {
@@ -211,15 +271,51 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .back-home { margin-top: 50px; padding-top: 24px; font-size: 15px; border-top: 1.5px dashed var(--line); }
 .back-home a:hover { color: var(--accent); }
 
+/* Too narrow for one row (the longest nav needs about 1120px): mark, number, 作品列表 and 联系我 stay
+   on the first row, and the other works get a row of their own that can scroll sideways. */
+@media (max-width: 1180px) {
+  .nav-mark { order: 0; }
+  .nav-no { order: 1; }
+  .global-nav > a[href="games"] { order: 2; }
+  .global-nav > a[href="./#contact"] { order: 3; }
+  .nav-works { order: 4; flex-basis: 100%; display: flex; gap: 22px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .nav-works::-webkit-scrollbar { display: none; }
+  /* While a keyboard user is in the row it unrolls, unclipped and unfaded, so the focused link and its
+     ring are always whole. (A scroller only brings a link into view when it is fully hidden.) */
+  .nav-works:has(:focus-visible) { flex-wrap: wrap; row-gap: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}
+
 @media (max-width: 760px) {
-  .global-nav { gap: 4px 14px; padding: 16px 5.5%; font-size: 14px; }
-  .global-nav a:first-child { flex-basis: 100%; }
+  /* On phones the row of other works runs to both screen edges and fades out on the right while
+     there is more to see. */
+  .global-nav { gap: 8px 14px; padding: 12px 16px 4px; font-size: 15px; }
+  .nav-works {
+    flex-basis: calc(100% + 32px);
+    gap: 16px;
+    margin-inline: -16px;
+    padding-inline: 16px 32px;
+    scroll-padding-inline: 16px 32px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 32px), transparent);
+  }
   .page-footer { flex-direction: column; align-items: start; }
   .page-footer p { text-align: left; }
   .showcase-content, .lore { padding: 26px 22px; }
   .showcase-features, .info-grid { grid-template-columns: 1fr; }
   .case-header, .header { padding: 50px 0 30px; }
   .case-footer { flex-direction: column; }
+}
+/* 360px phones: a little less air, so the first row still fits on one line. */
+@media (max-width: 374px) {
+  .global-nav { column-gap: 10px; }
+  .nav-mark { padding-inline: 12px; }
+}
+/* Below that the four no longer fit: 作品列表 and 联系我 move to a second row together. */
+@media (max-width: 359px) {
+  .global-nav { row-gap: 0; }
+  .global-nav::before { content: ''; order: 2; flex-basis: 100%; }
+  .global-nav > a[href="games"], .global-nav > a[href="./#contact"] { order: 3; margin-top: 8px; }
+  .nav-works { order: 5; margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

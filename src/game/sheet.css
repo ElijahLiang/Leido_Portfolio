@@ -1,0 +1,410 @@
+/* ==========================================================================
+   The opened-work sheet: one more full-bleed poster slid up over the page,
+   in the paper and ink of the work's own poster (THEME in src/works.js).
+   Ported from the poster-wall prototype's poster taken off the wall
+   (.pw-sheet*, .pw-viewer*, .pw-strip*, .pw-cases*, .pw-btn*, .pw-close*).
+   Used by the homepage and /games. Colours arrive as custom properties on
+   .sheet: --sheet-bg (paper), --sheet-fg (type), --sheet-hi (cut-out accent),
+   --sheet-shade (hard shadows), --tile-a-* / --tile-b-* and --stage.
+   ========================================================================== */
+
+.sheet {
+  --sheet-accent: var(--sheet-hi);          /* the English line, the big numbers */
+  --hard: var(--sheet-shade);               /* every hard offset shadow on this paper */
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 96px 0 16px;
+  font-family: var(--font-body);
+  color: var(--sheet-fg);
+  background: var(--grain-strong) 0 0 / 240px 240px, var(--sheet-bg);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--sheet-fg) 45%, transparent) transparent;
+  -webkit-user-select: text;
+  user-select: text;
+  animation: sheet-in .52s cubic-bezier(.16, 1, .3, 1);
+}
+/* Dark type on light paper: the cream accent would not read, so accents take the type colour. */
+.sheet[data-tone="dark"] { --sheet-accent: var(--sheet-fg); }
+.sheet.leaving { pointer-events: none; animation: sheet-out .38s cubic-bezier(.6, 0, .8, .4) forwards; }
+@keyframes sheet-in { from { translate: 0 100%; } }
+@keyframes sheet-out { to { translate: 0 100%; } }
+
+.sheet-paper { position: relative; min-height: 100%; overflow: clip; outline: none; }
+
+/* The work's number, cut huge into the paper at the bottom right, behind everything. */
+.sheet-number {
+  position: absolute;
+  z-index: 0;
+  right: -.05em;
+  bottom: -.17em;
+  font: italic 400 min(70vh, 48vw)/.8 var(--font-serif);
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  color: var(--sheet-shade);
+  opacity: .5;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------- the top bar ---------- */
+
+.sheet-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 28px 16px 44px;
+  font-size: 17px;
+  background: var(--grain-strong) 0 0 / 240px 240px, var(--sheet-bg);
+  border-bottom: 4px solid var(--ink);
+}
+.sheet-no {
+  flex: none;
+  padding: 4px 16px 6px;
+  font: italic 400 26px/1 var(--font-serif);
+  color: var(--sheet-bg);
+  background: var(--sheet-fg);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 4px 0 var(--hard);
+}
+.sheet-no b { font-weight: 400; font-size: 34px; }
+.sheet-kind { min-width: 0; letter-spacing: 1px; }
+.sheet-clear {
+  flex: none;
+  padding: 3px 12px 4px;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--honey);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--hard);
+  rotate: -2deg;
+}
+.sheet-close {
+  flex: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 74px;
+  height: 74px;
+  margin: -12px 0 -26px auto;
+  padding: 0;
+  color: var(--cream);
+  background: var(--ink);
+  border: 3px solid var(--cream);
+  border-radius: 50%;
+  box-shadow: 4px 5px 0 var(--hard);
+  cursor: pointer;
+  rotate: 8deg;
+  transition: rotate .3s var(--ease-out), scale .3s var(--ease-out), translate .15s, box-shadow .15s;
+}
+.sheet-close i { font-style: normal; font-size: 28px; line-height: 1; }
+.sheet-close small { font: 13px/1 var(--font-body); letter-spacing: .5px; opacity: .8; }
+.sheet-close:hover, .sheet-close:focus-visible { rotate: -6deg; scale: 1.06; }
+.sheet-close:active { translate: 2px 3px; box-shadow: 2px 2px 0 var(--hard); }
+
+/* ---------- three columns: tiles, pictures, words ---------- */
+
+.sheet-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 30px 44px;
+  align-items: start;
+  padding: 30px 44px 64px;
+}
+
+/* The title, one cut-paper tile per character. --n-fit also counts the line under them. */
+.sheet-tiles {
+  --gap: 14px;
+  --ts: clamp(70px, calc((100svh - 130px) / var(--n-fit, var(--n, 4)) - var(--gap)), 170px);
+  position: sticky;
+  top: 112px;
+  display: grid;
+  gap: var(--gap);
+  justify-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+.sheet-tiles span {
+  --side: var(--sheet-shade);
+  display: grid;
+  place-items: center;
+  width: var(--ts);
+  height: var(--ts);
+  padding-bottom: calc(var(--ts) * .03);
+  font: 400 calc(var(--ts) * .76)/1 var(--font-body);
+  color: var(--tile-a-fg);
+  background: var(--tile-a-bg);
+  border: 5px solid var(--ink);
+  box-shadow: 9px 11px 0 var(--hard);
+  rotate: -3deg;
+  /* thick cut letters: an ink edge, three layers of the paper's shade, an ink floor */
+  -webkit-text-stroke: clamp(3px, .03em, 8px) var(--ink);
+  paint-order: stroke fill;
+  text-shadow: .012em .014em 0 var(--side), .024em .028em 0 var(--side), .036em .042em 0 var(--side), .046em .054em 0 var(--ink);
+  animation: sheet-tile-drop .42s cubic-bezier(.34, 1.56, .64, 1) both;
+  animation-delay: calc(140ms + var(--i, 0) * 60ms);
+}
+.sheet-tiles span:nth-of-type(even) { color: var(--tile-b-fg); background: var(--tile-b-bg); rotate: 2.5deg; }
+.sheet-tiles span[data-latin] { padding-bottom: 0; font: italic 400 calc(var(--ts) * .7)/1 var(--font-serif); letter-spacing: -.02em; }
+.sheet-tiles small {
+  margin-top: 6px;
+  font-size: clamp(15px, calc(var(--ts) * .2), 24px);
+  letter-spacing: 2px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+/* On a very short screen the column cannot fit; let it scroll with the page instead of sticking. */
+@media (max-height: 640px) { .sheet-tiles { position: static; } }
+@keyframes sheet-tile-drop { from { translate: 0 -60px; rotate: -10deg; opacity: 0; } }
+
+/* ---------- the viewer ---------- */
+
+.sheet-media { min-width: 0; }
+.sheet-viewer {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin: 19px 19px 0;
+  overflow: hidden;
+  background: var(--sheet-shade);
+  border: 5px solid var(--ink);
+  box-shadow: 0 0 0 14px var(--cream), 0 0 0 19px var(--ink), 22px 26px 0 19px var(--hard);
+  rotate: -.5deg;
+}
+.sheet-viewer.playing { aspect-ratio: 16 / 11; rotate: 0deg; }
+.sheet-viewer > :is(video, iframe, .sheet-image) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.sheet-viewer > video { object-fit: contain; background: #1a1210; }
+.sheet-image { background-position: center; background-size: cover; animation: sheet-fade .45s var(--ease-out); }
+.sheet-image img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
+.sheet-image img.loaded { opacity: 1; }
+@keyframes sheet-fade { from { opacity: .4; } }
+
+.sheet-bar { display: flex; align-items: center; gap: 14px; margin: 44px 4px 0; }
+.sheet-bar p { flex: 1; min-width: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet-bar span { flex: none; font: italic 400 22px/1 var(--font-serif); white-space: nowrap; color: var(--sheet-accent); }
+.sheet-bar button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font: 16px/1 var(--font-body);
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 4px 0 var(--hard);
+  cursor: pointer;
+  transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out), background .2s;
+}
+.sheet-bar button:hover:not(:disabled), .sheet-bar button:focus-visible { translate: -1px -2px; box-shadow: 4px 6px 0 var(--hard); background: var(--honey); }
+.sheet-bar button:active:not(:disabled) { translate: 2px 3px; box-shadow: 1px 1px 0 var(--hard); }
+.sheet-bar button:disabled { opacity: .35; cursor: default; }
+.sheet-note p { font-size: 16px; line-height: 1.6; white-space: normal; opacity: .9; }
+
+.sheet-strip { position: relative; display: flex; gap: 10px; margin-top: 4px; padding: 12px 10px 14px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--sheet-fg) 40%, transparent) transparent; }
+.sheet-strip button {
+  position: relative;
+  flex: 0 0 92px;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  background: var(--sheet-shade);
+  border: 3px solid var(--ink);
+  cursor: pointer;
+  opacity: .62;
+  transition: opacity .2s, translate .2s var(--ease-out);
+}
+.sheet-strip button:hover, .sheet-strip button:focus-visible { opacity: 1; translate: 0 -3px; }
+.sheet-strip button.on { opacity: 1; box-shadow: 0 0 0 4px var(--sheet-accent); }
+.sheet-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sheet-strip i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 16px; color: var(--cream); background: #3d2f2b66; }
+
+/* ---------- how it plays (or the four experiments) ---------- */
+
+.sheet-how h3 { margin-top: 38px; font: 400 22px/1.3 var(--font-body); letter-spacing: 4px; color: var(--sheet-accent); }
+.sheet-moves {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px 30px;
+  margin-top: 12px;
+  padding-top: 26px;
+  border-top: 4px solid currentColor;
+  counter-reset: move;
+}
+.sheet-moves li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; align-content: start; column-gap: 12px; counter-increment: move; }
+.sheet-moves li::before { content: counter(move); content: counter(move) / ''; font: italic 400 92px/.8 var(--font-serif); color: var(--sheet-accent); }
+.sheet-moves b { padding-bottom: 2px; font-weight: 400; font-size: 28px; line-height: 1.1; }
+.sheet-moves span { grid-column: 1 / -1; margin-top: 12px; font-size: 16px; line-height: 1.7; opacity: .9; text-wrap: pretty; }
+
+.sheet-cases { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 12px; padding-top: 22px; border-top: 4px solid currentColor; }
+.sheet-cases a {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  height: 100%;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  box-shadow: 5px 6px 0 var(--hard);
+  transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.sheet-cases a:hover, .sheet-cases a:focus-visible { translate: -2px -3px; box-shadow: 7px 9px 0 var(--hard); }
+.sheet-cases a:active { translate: 2px 3px; box-shadow: 2px 2px 0 var(--hard); }
+.sheet-cases img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 2px solid var(--ink); }
+.sheet-cases span { display: grid; gap: 2px; min-width: 0; }
+.sheet-cases small { font-size: 13px; color: #6b5548; }
+.sheet-cases b { font-weight: 400; font-size: 19px; line-height: 1.3; }
+.sheet-cases em { display: -webkit-box; overflow: hidden; font: normal 13px/1.5 var(--font-body); color: #6b5548; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* ---------- the words ---------- */
+
+.sheet-info { display: grid; gap: 24px; align-content: start; min-width: 0; }
+.sheet-en { font: italic 400 46px/1 var(--font-serif); letter-spacing: 2px; color: var(--sheet-accent); overflow-wrap: anywhere; }
+.sheet-hook {
+  padding: 18px 22px;
+  font-size: 19px;
+  line-height: 1.85;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  box-shadow: 9px 10px 0 var(--hard);
+  rotate: -.6deg;
+  text-wrap: pretty;
+}
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 14px 16px; }
+.sheet-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 22px 12px;
+  font: 18px/1.2 var(--font-body);
+  letter-spacing: 1px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 4px 5px 0 var(--hard);
+  cursor: pointer;
+  transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out), background .2s;
+}
+.sheet-btn:hover, .sheet-btn:focus-visible { translate: -2px -3px; box-shadow: 6px 8px 0 var(--hard); }
+.sheet-btn:active { translate: 2px 3px; box-shadow: 2px 2px 0 var(--hard); }
+.sheet-btn-play { background: var(--honey); }
+.sheet-btn-play[aria-pressed="true"] { color: var(--cream); background: var(--ink); }
+.sheet-btn-ghost { color: inherit; background: transparent; border-color: currentColor; box-shadow: none; }
+.sheet-btn-ghost:hover, .sheet-btn-ghost:focus-visible { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: none; }
+.sheet-btn-ghost:active { box-shadow: none; }
+
+.sheet-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sheet-stats div { padding: 10px 14px 12px; border: 3px solid currentColor; }
+.sheet-stats dt { font: italic 400 17px/1.4 var(--font-serif); letter-spacing: 1px; opacity: .8; }
+.sheet-stats dd { font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+/* A list ("海钓 · 潜水 · 义工") wraps between its items, not inside one; a long item still breaks at the edge. */
+.sheet-stats dd.sheet-list { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ---------- focus: a dashed honey ring (ink on light paper) ---------- */
+
+.sheet :is(.sheet-close, .sheet-btn, .sheet-bar button, .sheet-strip button, .sheet-cases a):focus-visible { outline: 3px dashed var(--honey); outline-offset: 5px; }
+.sheet[data-tone="dark"] :is(.sheet-close, .sheet-btn, .sheet-bar button, .sheet-strip button, .sheet-cases a):focus-visible { outline-color: var(--ink); }
+/* The mini-games' own buttons drop their outline; inside the sheet they get the ring back. */
+.sheet-viewer :is(.game-button, .wind-card, .fire):focus-visible { outline: 3px dashed var(--honey); outline-offset: 3px; }
+.sheet-viewer .lyre-string:focus-visible { outline-width: 3px; }
+
+/* ---------- the mini-games, at sheet size ---------- */
+
+.sheet-viewer .mini { padding: 20px 26px; gap: 12px; font-size: 17px; }
+.sheet-viewer .mini-head span:first-child { font-size: 24px; }
+.sheet-viewer .mini-status { font-size: 17px; }
+.sheet-viewer .mini-result b { font-size: 72px; }
+.sheet-viewer .lyre-strings { width: min(100%, 520px); min-height: 170px; }
+.sheet-viewer .lyre-string b { font-size: 18px; }
+.sheet-viewer .lyre-score li { width: 64px; height: 54px; font-size: 20px; }
+.sheet-viewer .wind-card small { font-size: 13px; }
+
+/* ---------- phones and portrait tablets: one column ---------- */
+
+@media (max-width: 760px), (max-aspect-ratio: 3/4) {
+  .sheet { scroll-padding-top: 84px; }
+  .sheet-top { gap: 10px; padding: 12px 14px 12px 16px; font-size: 15px; }
+  .sheet-no { padding: 3px 12px 5px; font-size: 20px; }
+  .sheet-no b { font-size: 26px; }
+  .sheet-clear { padding: 2px 9px 3px; font-size: 13px; }
+  .sheet-close { width: 58px; height: 58px; margin: -8px 0 -18px auto; }
+  .sheet-close i { font-size: 22px; }
+
+  /* The columns open up and their pieces line up in reading order. */
+  .sheet-grid { display: flex; flex-direction: column; align-items: stretch; gap: 22px; padding: 22px 16px calc(120px + env(safe-area-inset-bottom, 0px)); }
+  .sheet-media, .sheet-info { display: contents; }
+  .sheet-tiles { order: 1; }
+  .sheet-en { order: 2; font-size: 32px; }
+  .sheet-actions { order: 3; gap: 12px; }
+  .sheet-view { order: 4; }
+  .sheet-hook { order: 5; padding: 14px 16px 16px; font-size: 17px; }
+  .sheet-stats { order: 6; grid-template-columns: minmax(0, 1fr); }
+  .sheet-how { order: 7; }
+
+  .sheet-tiles {
+    --gap: 8px;
+    --ts: clamp(46px, calc((100vw - 40px) / var(--n, 4) - var(--gap)), 92px);
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .sheet-tiles span { border-width: 4px; box-shadow: 5px 6px 0 var(--hard); }
+  .sheet-tiles small { margin: 0 0 4px 6px; font-size: 18px; letter-spacing: 3px; writing-mode: horizontal-tb; }
+
+  .sheet-viewer { margin: 12px 12px 0; border-width: 4px; box-shadow: 0 0 0 9px var(--cream), 0 0 0 12px var(--ink), 10px 12px 0 12px var(--hard); }
+  .sheet-viewer.playing { aspect-ratio: auto; height: min(68svh, 400px); }
+  .sheet-bar { gap: 10px; margin-top: 32px; }
+  .sheet-bar p { font-size: 14px; }
+  .sheet-bar span { font-size: 19px; }
+  .sheet-bar button { width: 44px; height: 44px; }
+  .sheet-note p { font-size: 15px; }
+  .sheet-strip button { flex-basis: 72px; }
+
+  .sheet-how h3 { margin-top: 10px; font-size: 20px; }
+  .sheet-moves { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .sheet-moves li::before { font-size: 64px; }
+  .sheet-moves b { font-size: 22px; }
+  .sheet-cases { grid-template-columns: minmax(0, 1fr); }
+
+  .sheet-btn { min-height: 44px; padding: 9px 16px 10px; font-size: 16px; }
+
+  /* a phone viewer is narrow: the games keep their own compact sizes */
+  .sheet-viewer .mini { padding: 10px 12px; gap: 8px; font-size: 16px; }
+  .sheet-viewer .mini-head span:first-child { font-size: 19px; }
+  .sheet-viewer .mini-status { font-size: 15px; }
+  .sheet-viewer .mini-result b { font-size: 38px; }
+  .sheet-viewer .lyre-strings { width: min(100%, 330px); min-height: 130px; }
+  .sheet-viewer .lyre-string b { font-size: 14px; }
+  .sheet-viewer .lyre-score li { width: 44px; height: 38px; font-size: 16px; }
+}
+
+/* Portrait tablets keep the one column but have the room for bigger tiles and paired boxes. */
+@media (min-width: 561px) and (max-width: 760px), (min-width: 561px) and (max-aspect-ratio: 3/4) {
+  .sheet-tiles { --ts: clamp(46px, calc((100vw - 40px) / var(--n, 4) - var(--gap)), 128px); }
+  .sheet-tiles small { font-size: 22px; }
+  .sheet-en { font-size: 40px; }
+  .sheet-stats, .sheet-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet-moves { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet.leaving, .sheet-tiles span, .sheet-image { animation: none; }
+}
