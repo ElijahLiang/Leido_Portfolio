@@ -110,7 +110,7 @@ html.ps-locked { overflow: hidden; }
 .ps-sheet[data-far][data-state="gone"] { translate: 0 -200vh; }
 /* Idle loops run only on the sheet on top. The looping pieces are named, not `*`: a sheet changing
    state then restyles only them, not every element on it. */
-.ps-sheet:not([data-state="on"]) :is(.lift, .ps-island, .ps-cloud, .ps-umbrella, .ps-rocket, .ps-rocket-flame, .flame-lick, .light-ember, .sun-spin, .tide-line, .tide-wave, .robot-glitch, .rhythm-eq i, .twinkle, .elf-rays, .cv-cue i) { animation-play-state: paused !important; }
+.ps-sheet:not([data-state="on"]) :is(.lift, .ps-island, .ps-cloud, .ps-umbrella, .ps-rocket, .ps-rocket-flame, .robot-glitch, .rhythm-eq i, .twinkle, .elf-rays, .cv-cue i) { animation-play-state: paused !important; }
 
 .pz {
   position: absolute;
@@ -609,81 +609,7 @@ html.ps-locked { overflow: hidden; }
 .pz-sky .pz-kicker span { background: var(--cream); }
 
 /* ==========================================================================
-   03 · 丢失的光明
-   ========================================================================== */
-
-.light-glow { position: absolute; left: 25vw; top: 70vh; width: 120vh; height: 120vh; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #f2772c66, #f2772c1f 55%, transparent); pointer-events: none; }
-.light-num { --size: min(81.6vh, 52.7vw); right: -13vw; top: -18vh; z-index: 0; color: #3a2116; -webkit-text-stroke: 3px #f2772c; paint-order: normal; text-shadow: none; }
-.light-arch { left: 8vw; top: 12vh; width: 33vw; height: 100vh; z-index: 2; --sx: 16px; --sy: 16px; }
-.light-title { --size: min(11.4vh, 7.6vw); --side: #000; left: 45.5vw; top: 10vh; z-index: 3; writing-mode: vertical-rl; letter-spacing: .06em; color: var(--hi); }
-.light-fire { position: absolute; left: -2vw; bottom: -4vh; width: 50vw; height: 34vh; z-index: 4; pointer-events: none; perspective: 1400px; }
-.light-flame { position: absolute; bottom: 0; height: auto; }
-.light-flame .flame-lick { transform-box: fill-box; transform-origin: 50% 100%; animation: ps-flicker .5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.13s); }
-.lf-0 { left: 0; width: 120px; }
-.lf-1 { left: 7vw; width: 170px; }
-.lf-2 { left: 16vw; width: 110px; }
-.lf-3 { left: 23vw; width: 150px; }
-.lf-4 { left: 32vw; width: 100px; }
-.lf-5 { left: 39vw; width: 140px; }
-.lf-6 { left: 46vw; width: 90px; }
-.light-ember { position: absolute; z-index: 5; left: calc(4vw + var(--i) * 5vw); bottom: 18vh; width: 9px; height: 9px; border-radius: 50%; background: #f5a54c; border: 1.5px solid var(--ink); animation: ps-ember calc(3s + var(--i) * .37s) linear infinite; animation-delay: calc(var(--i) * -.83s); pointer-events: none; }
-.light-pitch { left: 56vw; top: 46vh; width: min(38vw, 540px); z-index: 6; }
-
-/* ==========================================================================
-   04 · 上岸
-   ========================================================================== */
-
-.pz-tide { background: var(--grain-strong) 0 0 / 240px 240px, linear-gradient(180deg, #7cc6dc 0%, #bfe6ec 54%, #bfe6ec 100%); }
-.tide-sun { position: absolute; left: 47vw; top: 5vh; width: 170px; height: auto; z-index: 0; }
-.tide-sun .sun-spin { transform-box: fill-box; transform-origin: 50% 50%; animation: ps-turn 60s linear infinite; }
-.tide-birds { position: absolute; left: 32vw; top: 10vh; width: 120px; height: auto; z-index: 0; }
-.tide-title { --size: min(34vw, 66vh); --side: #0b4766; left: 2vw; top: max(4vh, 70px); z-index: 1; color: var(--cream); }
-/* A postage stamp: perforated paper, its shadow cut the same way, a postmark over its corner. */
-.tide-stamp { --tilt: 5deg; position: absolute; z-index: 2; right: 4vw; top: 13vh; width: min(31vw, 450px); aspect-ratio: 16 / 11; transform: rotate(var(--tilt)); }
-.tide-stamp-paper, .tide-stamp-shade {
-  position: absolute;
-  inset: 0;
-  -webkit-mask: radial-gradient(circle at 9px 9px, transparent 6.5px, #000 7px) -9px -9px / 18px 18px, linear-gradient(#000 0 0) center / calc(100% - 18px) calc(100% - 18px) no-repeat;
-  mask: radial-gradient(circle at 9px 9px, transparent 6.5px, #000 7px) -9px -9px / 18px 18px, linear-gradient(#000 0 0) center / calc(100% - 18px) calc(100% - 18px) no-repeat;
-}
-.tide-stamp-shade { translate: 12px 14px; background: var(--shade); }
-.tide-stamp-paper { padding: 14px; background: var(--cream); }
-.tide-stamp img { display: block; width: 100%; height: 100%; object-fit: cover; border: 2.5px solid var(--ink); }
-.tide-postmark { position: absolute; left: -6%; bottom: -4%; display: grid; place-items: center; align-content: center; width: 31%; aspect-ratio: 1; font-size: 20px; line-height: 1.1; color: #b4361e; border: 3px double #b4361e; border-radius: 50%; rotate: -16deg; background: #fbf5e8cc; }
-.tide-postmark b { font-weight: 400; }
-.tide-postmark small { font: italic 15px var(--font-serif); }
-.tide-line { position: absolute; z-index: 2; left: 93vw; top: -2vh; width: 2px; height: 58vh; background: var(--ink); transform-origin: 50% 0; animation: ps-sway 4s ease-in-out infinite alternate; }
-.tide-line i { position: absolute; left: -9px; bottom: -22px; width: 20px; height: 26px; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 12px 12px; clip-path: inset(30% 0 0 0); }
-.tide-wave { position: absolute; left: -15vw; width: 130vw; height: 60vh; background-repeat: repeat-x, no-repeat; animation: ps-swell 4s ease-in-out infinite alternate; }
-.tide-wave-1 {
-  z-index: 3;
-  top: 50vh;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='46'%3E%3Cpath d='M0 44V30Q30 4 60 30T120 30T180 30T240 30V44Z' fill='%234fa9c6'/%3E%3Cpath d='M0 30Q30 4 60 30T120 30T180 30T240 30' fill='none' stroke='%233d2f2b' stroke-width='3'/%3E%3C/svg%3E"), linear-gradient(#4fa9c6, #4fa9c6);
-  background-size: 240px 46px, 100% 100%;
-  background-position: 0 0, 0 44px;
-}
-.tide-wave-2 {
-  z-index: 4;
-  top: 63vh;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='56'%3E%3Cpath d='M0 54V36Q37 4 75 36T150 36T225 36T300 36V54Z' fill='%231c80a3'/%3E%3Cpath d='M0 36Q37 4 75 36T150 36T225 36T300 36' fill='none' stroke='%233d2f2b' stroke-width='3'/%3E%3Ccircle cx='75' cy='44' r='4' fill='%23fbf5e8'/%3E%3Ccircle cx='190' cy='46' r='3' fill='%23fbf5e8'/%3E%3C/svg%3E"), linear-gradient(#1c80a3, #1c80a3);
-  background-size: 300px 56px, 100% 100%;
-  background-position: 0 0, 0 54px;
-  animation-delay: -1.3s;
-}
-.tide-wave-3 {
-  z-index: 6;
-  top: 73vh;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='64'%3E%3Cpath d='M0 62V40Q45 4 90 40T180 40T270 40T360 40V62Z' fill='%230b4766'/%3E%3Cpath d='M0 40Q45 4 90 40T180 40T270 40T360 40' fill='none' stroke='%233d2f2b' stroke-width='3'/%3E%3Cpath d='M70 30q20-14 40 0' fill='none' stroke='%23fbf5e8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"), linear-gradient(#0b4766, #0b4766);
-  background-size: 360px 64px, 100% 100%;
-  background-position: 0 0, 0 62px;
-  animation-delay: -2.4s;
-}
-.tide-num { --size: min(52vh, 34vw); right: 5vw; top: 48vh; z-index: 5; color: var(--hi); }
-.tide-pitch { left: 4.5vw; top: 76vh; width: min(52vw, 760px); z-index: 7; gap: 10px; }
-.tide-pitch .pz-line { max-width: 34em; }
-
-/* ==========================================================================
-   05 · 智械驯服专家
+   03 · 智械驯服专家
    ========================================================================== */
 
 .rhythm-rings { position: absolute; left: 86vw; top: 58vh; width: 220vmax; height: 220vmax; translate: -50% -50%; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 44px, #ffffff12 44px 70px); pointer-events: none; }
@@ -701,7 +627,7 @@ html.ps-locked { overflow: hidden; }
 .rhythm-pitch { left: 48vw; top: 40vh; width: min(25vw, 380px); z-index: 5; }
 
 /* ==========================================================================
-   06 · AI 叙事玩法研究
+   04 · AI 叙事玩法研究
    ========================================================================== */
 
 .research-num { --size: min(60vh, 40vw); left: -2vw; bottom: -21vh; z-index: 0; }
@@ -737,7 +663,7 @@ html.ps-locked { overflow: hidden; }
 .research-pitch { left: 4.5vw; top: 47vh; width: min(37vw, 560px); z-index: 4; }
 
 /* ==========================================================================
-   07 · 鸿山博物馆 · 虚拟讲解员
+   05 · 鸿山博物馆 · 虚拟讲解员
    ========================================================================== */
 
 .museum-num { --size: min(72vh, 48vw); left: -3vw; top: -15vh; z-index: 0; }
@@ -837,15 +763,11 @@ html.ps-locked { overflow: hidden; }
    ========================================================================== */
 
 @keyframes ps-spin { to { rotate: 360deg; } }
-@keyframes ps-turn { to { transform: rotate(360deg); } }
 @keyframes ps-drift { to { transform: translateX(-26px); } }
 @keyframes ps-bob { to { transform: translateY(-16px) rotate(6deg); } }
 @keyframes ps-bob-tilt { from { transform: rotate(var(--tilt, 0deg)); } to { transform: translateY(-16px) rotate(calc(var(--tilt, 0deg) + 6deg)); } }
 @keyframes ps-twinkle { 50% { transform: scale(.8) rotate(16deg); } }
 @keyframes ps-flicker { from { transform: scale(.95, 1.05) skewX(-3deg); } to { transform: scale(1.04, .95) skewX(3deg); } }
-@keyframes ps-ember { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(28px, -62vh); opacity: 0; } }
-@keyframes ps-sway { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
-@keyframes ps-swell { to { transform: translateX(-3vw); } }
 @keyframes ps-eq { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
 @keyframes ps-glitch { 50% { transform: translateX(6px); fill: #ff7eb6; } }
 @keyframes ps-launch { to { transform: translateY(-120vh) rotate(-10deg); } }
@@ -939,31 +861,6 @@ html.ps-locked { overflow: hidden; }
   .sky-pitch { top: 63vh; }
 
   /* 03 */
-  .light-glow { left: 30vw; top: 36vh; }
-  .light-num { --size: 50vh; right: -14vw; top: 22vh; -webkit-text-stroke-width: 2px; }
-  .light-arch { left: 6vw; top: 10vh; width: 52vw; height: 50vh; --sx: 8px; --sy: 10px; }
-  .light-title { --size: 7.4vh; left: 64vw; top: max(10vh, 66px); }
-  .light-fire { left: -4vw; bottom: -4vh; width: 104vw; height: 16vh; }
-  .lf-0 { left: 0; width: 64px; } .lf-1 { left: 14vw; width: 84px; } .lf-2 { left: 30vw; width: 58px; } .lf-3 { left: 44vw; width: 76px; } .lf-4 { left: 60vw; width: 56px; } .lf-5 { left: 72vw; width: 70px; } .lf-6 { display: none; }
-  .light-pitch { top: 63vh; width: auto; }
-
-  /* 04 */
-  .tide-sun { left: auto; right: 6vw; top: 9vh; width: 90px; }
-  .tide-birds { left: 8vw; top: 11vh; width: 80px; }
-  .tide-title { --size: 47vw; left: 2vw; top: 21vh; }
-  .tide-stamp { right: 5vw; top: 9vh; width: 46vw; --tilt: 6deg; }
-  .tide-stamp-paper { padding: 8px; }
-  .tide-stamp-shade { translate: 7px 8px; }
-  .tide-postmark { font-size: 13px; border-width: 2px; }
-  .tide-postmark small { font-size: 13px; }
-  .tide-line { display: none; }
-  .tide-wave-1 { top: 40vh; }
-  .tide-wave-2 { top: 49vh; }
-  .tide-wave-3 { top: 58vh; }
-  .tide-num { --size: 26vh; right: 4vw; top: 41vh; }
-  .tide-pitch { top: 63vh; }
-
-  /* 05 */
   .rhythm-title { --size: 15.4vw; left: 3vw; top: max(9vh, 66px); }
   .rhythm-num { --size: 30vh; right: -4vw; left: auto; top: 18vh; -webkit-text-stroke-width: 3px; }
   .rhythm-tv { left: 5vw; top: 22vh; width: min(68vw, calc(49vh - 48px)); --sx: 9px; --sy: 10px; }
@@ -972,7 +869,7 @@ html.ps-locked { overflow: hidden; }
   .rhythm-pitch { top: 59vh; }
   .rhythm-rings { left: 90vw; top: 42vh; }
 
-  /* 06 */
+  /* 04 */
   .research-num { --size: 34vh; left: auto; right: -4vw; bottom: auto; top: 5vh; }
   .research-title { --size: min(15vw, 9vh); left: 4vw; top: max(10vh, 66px); }
   .research-page { left: 6vw; top: 31vh; width: 92vw; height: 30vh; padding: 10px 12px; rotate: -2deg; background-image: repeating-linear-gradient(180deg, transparent 0 21px, #7fa7c255 21px 22px); }
@@ -987,7 +884,7 @@ html.ps-locked { overflow: hidden; }
   .rc-2, .rc-3 { display: none; }
   .research-pitch { top: 65vh; }
 
-  /* 07 */
+  /* 05 */
   .museum-num { --size: 40vh; left: -6vw; top: -4vh; }
   .museum-column { display: none; }
   .museum-frame { left: 18vw; top: 15vh; width: 72vw; }

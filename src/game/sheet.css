@@ -322,7 +322,7 @@
 .sheet :is(.sheet-close, .sheet-btn, .sheet-bar button, .sheet-strip button, .sheet-cases a):focus-visible { outline: 3px dashed var(--honey); outline-offset: 5px; }
 .sheet[data-tone="dark"] :is(.sheet-close, .sheet-btn, .sheet-bar button, .sheet-strip button, .sheet-cases a):focus-visible { outline-color: var(--ink); }
 /* The mini-games' own buttons drop their outline; inside the sheet they get the ring back. */
-.sheet-viewer :is(.game-button, .wind-card, .fire):focus-visible { outline: 3px dashed var(--honey); outline-offset: 3px; }
+.sheet-viewer :is(.game-button, .wind-card):focus-visible { outline: 3px dashed var(--honey); outline-offset: 3px; }
 .sheet-viewer .lyre-string:focus-visible { outline-width: 3px; }
 
 /* ---------- the mini-games, at sheet size ---------- */

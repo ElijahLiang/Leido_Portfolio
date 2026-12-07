@@ -22,7 +22,7 @@ import './home.css';
 
 const SESSION = 'leido-home-session';
 const FONT = '400 100px "Instrument Serif"';
-const DIGIT_STOP = [1, 3, 4, 5, 6, 7, 8]; // keys 1-7 → No.01-07
+const DIGIT_STOP = [1, 3, 4, 5, 6]; // keys 1-5 → No.01-05
 const SWIPE = .18; // a drag this long (of the screen's height) turns the page, however slow
 
 function readSession() {
@@ -203,7 +203,7 @@ export default function Home() {
   // M: the toast says what happened, because the bar may be hidden behind a sheet.
   const soundKey = useCallback(() => {
     const muted = flipSound();
-    if (muted !== null) say(muted ? '声音关了' : '声音开了');
+    if (muted !== null) say(muted ? '已静音' : '音效已开启');
   }, [say]);
   const openContents = useCallback(() => { unlockAudio(); play('strips', posters.length); setContents(true); }, []);
   const closeContents = useCallback(() => { play('close'); setContents(false); }, []);
@@ -758,7 +758,7 @@ export default function Home() {
       // A turn in flight is re-aimed from where it is heading.
       const from = engine.current?.aim() ?? engine.current?.here() ?? currentRef.current;
       let to = null, jump = false;
-      const digit = /^(Digit|Numpad)([1-7])$/.exec(event.code)?.[2];
+      const digit = /^(Digit|Numpad)([1-5])$/.exec(event.code)?.[2];
       if (digit) {
         if (event.repeat || currentRef.current === 2) return; // on the lyre's stop the digits are its strings
         to = DIGIT_STOP[digit - 1];
@@ -828,7 +828,7 @@ export default function Home() {
 
   return <div className="ps" ref={rootRef} style={style} data-current={current} data-poster={here.poster.id} data-reduced={reduced ? '' : undefined}>
     <Defs />
-    <a className="skip-link" href={at('/games')}>跳过海报，直接看作品列表</a>
+    <a className="skip-link" href={at('/games')}>跳过海报，直接查看作品列表</a>
 
     <header className="ps-bar" inert={overlay || undefined}>
       <button type="button" ref={markRef} className="ps-mark" onClick={() => go(0, { jump: true })} aria-label="回到封面" data-show={markShown || undefined} tabIndex={markShown ? undefined : -1} aria-hidden={markShown ? undefined : 'true'}>Leido<em>.</em></button>
@@ -883,9 +883,9 @@ export default function Home() {
     </div>
     <div className="ps-walker player" data-pose="idle" data-facing="1" data-seen={here.poster.id === 'museum' || undefined} aria-hidden="true"><Walker /></div>
 
-    <button type="button" className="ps-dial" onClick={openContents} tabIndex={-1} inert={overlay || current === 0 || undefined} aria-label={`目录。现在是：${here.label}`} />
+    <button type="button" className="ps-dial" onClick={openContents} tabIndex={-1} inert={overlay || current === 0 || undefined} aria-label={`目录。当前：${here.label}`} />
 
-    <p className="sr-only" aria-live="polite">{`现在是：${here.label}`}</p>
+    <p className="sr-only" aria-live="polite">{`当前：${here.label}`}</p>
 
     <div className="ps-track" aria-hidden="true">{stops.map(entry => <div key={entry.id} className="ps-stop" />)}</div>
     <span className="ps-safe" aria-hidden="true" />

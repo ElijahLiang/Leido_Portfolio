@@ -31,10 +31,10 @@ function Cover({ metrics, fontsReady, go, onHint }) {
     </svg>
 
     <h1 className="sr-only">Leido 的游戏作品集</h1>
-    <p className="cv-kicker">GAME DESIGNER &amp; creative developer</p>
+    <p className="cv-kicker">Game Design &amp; Creative Development</p>
     <div className="cv-say">
-      <p className="cv-big">我做游戏。</p>
-      <p className="cv-sub">往下翻，一屏一个作品。<br />第一个是新作《音律精灵》。</p>
+      <p className="cv-big">游戏作品集</p>
+      <p className="cv-sub">收录 5 个游戏与交互实验项目，<br />涵盖音乐机制、叙事原型与 AI 角色系统。</p>
     </div>
 
     {/* index tabs along the pad's foot, one per poster, each in its poster's paper */}
@@ -53,7 +53,7 @@ function Cover({ metrics, fontsReady, go, onHint }) {
         {poster.number === '01' && <span className="cv-new">新作</span>}
       </button>)}
     </nav>
-    <button type="button" className="cv-cue" onClick={() => go(1)} aria-label="往下翻，看第一个作品">往下翻 <i aria-hidden="true">↓</i></button>
+    <button type="button" className="cv-cue" onClick={() => go(1)} aria-label="浏览第一个作品">浏览作品 <i aria-hidden="true">↓</i></button>
   </div>;
 }
 

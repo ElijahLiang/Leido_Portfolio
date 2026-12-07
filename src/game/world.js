@@ -13,6 +13,6 @@ export const zones = [
   { id: 'contact', world: 'night', from: 225, to: 315 },
 ];
 
-export const museumProject = { number: '07', title: '鸿山博物馆 · 虚拟讲解员', subtitle: '给鸿山博物馆做的虚拟讲解员。她看得见展品，听得懂问题，还会带你在展厅里走。', category: '虚拟人', tags: 'VLM × LLM / INTERACTIVE SPACE', image: at('/video-covers/SgXNTRx8tP0.jpg'), link: at('/embodied-intelligence.html') };
+export const museumProject = { number: '05', title: '鸿山博物馆 · 虚拟讲解员', subtitle: '为无锡鸿山博物馆虚拟展厅开发的具身 AI 讲解员，结合 VLM 视觉感知与 LLM 对话，能识别展品、实时答疑并自主引导游览。', category: '虚拟人', tags: 'VLM × LLM / INTERACTIVE SPACE', image: at('/video-covers/SgXNTRx8tP0.jpg'), link: at('/embodied-intelligence.html') };
 
 export const contact = { email: 'erioleiono@gmail.com', wechat: 'Leidododo', github: 'https://github.com/ElijahLiang' };

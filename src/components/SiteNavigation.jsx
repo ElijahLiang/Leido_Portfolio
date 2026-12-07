@@ -47,13 +47,13 @@ export function Menu({ close, navigate }) {
   return <div className="sn-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="网站导航" ref={dialogRef}>
     <div className="sn-menu-top">
       <a className="sn-mark" href={at('/')} aria-label="Leido 首页">Leido<em>.</em></a>
-      <button className="sn-toggle" onClick={close}>合上 ×</button>
+      <button className="sn-toggle" onClick={close}>关闭 ×</button>
     </div>
     <nav className="sn-menu-nav">{places.map((place, i) => <a key={place.mark} href={place.href} style={{ '--order': i }} onClick={() => navigate?.()}>
       <small>{place.mark}.</small><span>{place.label}</span><b aria-hidden="true">↗</b>
     </a>)}</nav>
     <p className="sn-menu-more">
-      <a href={at('/ai-agent-game.html')}>AI 叙事玩法研究 · 四个小实验 ↗</a>
+      <a href={at('/ai-agent-game.html')}>AI 叙事玩法研究（4 个实验原型）↗</a>
       <a href={`mailto:${contact.email}`}>{contact.email} ↗</a>
     </p>
   </div>;

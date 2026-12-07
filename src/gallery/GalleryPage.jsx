@@ -11,8 +11,8 @@ import { THEME, contact, works } from '../works.js';
 import '../game/ink.css';
 import './gallery.css';
 
-// /games: all seven works on one page, for people who would rather not turn the pad's pages.
-// No.01 leads as a full-width band; 02 to 07 follow as cards in their own poster paper.
+// /games: all five works on one page, for people who would rather not turn the pad's pages.
+// No.01 leads as a full-width band; 02 to 05 follow as cards in their own poster paper.
 
 const PAPER = '#f2e4c8';
 
@@ -22,9 +22,9 @@ const paint = theme => ({ '--bg': theme.bg, '--fg': theme.fg, '--hi': theme.hi, 
 // Thumbs come in two widths, -s (480px) and -m (1280px); let the browser pick.
 const srcSetOf = src => (src.endsWith('-m.webp') ? `${src.replace(/-m\.webp$/, '-s.webp')} 480w, ${src} 1280w` : undefined);
 
-const pageLabel = number => (number === '06' ? '读研究笔记 ↗' : number === '07' ? '项目页 ↗' : '作品页 ↗');
+const pageLabel = number => (number === '04' ? '阅读研究记录 ↗' : number === '05' ? '项目详情 ↗' : '完整介绍 ↗');
 
-// "鸿山博物馆 · 虚拟讲解员": the place is set small before the name, as on the 07 poster, so the
+// "鸿山博物馆 · 虚拟讲解员": the place is set small before the name, as on the 05 poster, so the
 // title keeps to one line like the others.
 const titleParts = title => {
   const parts = title.split(' · ');
@@ -43,7 +43,7 @@ function Star({ className, fill }) {
   return <svg className={`art ${className}`} width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true"><path className="thin" d={STAR} fill={fill} /></svg>;
 }
 
-// Seven slips fanned out like a hand of cards: the pad, laid open. Decoration only.
+// Five slips fanned out like a hand of cards: the pad, laid open. Decoration only.
 function Fan() {
   return <div className="gl-fan" aria-hidden="true">
     {works.map((work, i) => <span key={work.id} className="gl-slip" style={{ ...paint(THEME[work.id]), '--i': i }}><b>{work.number}</b></span>)}
@@ -55,7 +55,7 @@ function Headliner({ work, cleared, onOpen }) {
   return <section className="gl-head" style={paint(THEME[work.id])} aria-labelledby="gl-title-01">
     <div className="gl-art" onClick={() => onOpen(work)}>
       <img src={art} srcSet={`${at('/games/thumbs/music-elf-strum-s.webp')} 480w, ${at('/games/thumbs/music-elf-strum-m.webp')} 1280w, ${art} 1600w`} sizes="(max-width: 760px) calc(100vw - 56px), (max-aspect-ratio: 3/4) calc(100vw - 56px), 52vw" alt="音律精灵：神庙前，抱着里拉的精灵" width="1600" height="900" decoding="async" fetchPriority="high" />
-      <span className="gl-sticker">{cleared ? '弹对了' : '新作'}</span>
+      <span className="gl-sticker">{cleared ? '已解锁' : '新作'}</span>
     </div>
     <div className="gl-head-copy">
       <p className="gl-pill">No.{work.number}</p>
@@ -63,9 +63,9 @@ function Headliner({ work, cleared, onOpen }) {
       <p className="gl-kicker">{work.kicker}</p>
       <p className="gl-line">{work.line}</p>
       <div className="gl-actions">
-        <button className="gl-btn gl-btn-gold" onClick={() => onOpen(work)}>翻开看看</button>
+        <button className="gl-btn gl-btn-gold" onClick={() => onOpen(work)}>查看详情</button>
         <button className="gl-btn" onClick={() => onOpen(work, true)}>✦ 试玩 · {stages[work.number].play}</button>
-        <a className="gl-btn gl-btn-ghost" href={work.project.link}>作品页 ↗</a>
+        <a className="gl-btn gl-btn-ghost" href={work.project.link}>完整介绍 ↗</a>
       </div>
     </div>
   </section>;
@@ -83,7 +83,7 @@ function Card({ work, onOpen }) {
     </div>
     <p className="gl-line">{work.line}</p>
     <div className="gl-actions">
-      <button className="gl-btn gl-btn-hi" onClick={() => onOpen(work)}>翻开看看</button>
+      <button className="gl-btn gl-btn-hi" onClick={() => onOpen(work)}>查看详情</button>
       <a className="gl-btn gl-btn-ghost" href={project.link}>{pageLabel(work.number)}</a>
     </div>
   </article>;
@@ -95,8 +95,8 @@ function Footer({ onCopy }) {
     <Star className="gl-star gl-star-2" fill="#fbf5e8" />
     <Star className="gl-star gl-star-3" fill="#e8bb5e" />
     <div className="gl-foot-say">
-      <h2 className="gl-foot-title">写信给我</h2>
-      <p className="gl-foot-line">想一起做游戏、聊聊哪个作品，或者只是打个招呼，都可以。</p>
+      <h2 className="gl-foot-title">联系我</h2>
+      <p className="gl-foot-line">欢迎交流游戏设计、AI 交互原型，或探讨合作与工作机会。</p>
     </div>
     <div className="gl-foot-reach">
       <a className="gl-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
@@ -161,7 +161,7 @@ export default function GalleryPage() {
       if ((event.key !== 'm' && event.key !== 'M') || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target.closest?.('input, textarea, select, [contenteditable="true"], video, iframe')) return;
       const muted = flipSound();
-      if (muted !== null) say(muted ? '声音关了' : '声音开了');
+      if (muted !== null) say(muted ? '已静音' : '音效已开启');
     };
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
@@ -186,9 +186,9 @@ export default function GalleryPage() {
         <header className="gl-intro">
           <div className="gl-intro-copy">
             <p className="gl-eyebrow">Leido · 作品列表</p>
-            <h1 className="gl-h1"><span>七个作品，</span><span>一页看完。</span></h1>
-            <p className="gl-intro-line">这里是不翻页的版本。点「翻开看看」能看图、试玩，点「作品页 ↗」看完整的介绍。</p>
-            <a className="gl-back" href={at('/#works')}>← 回首页，一屏一个地翻</a>
+            <h1 className="gl-h1"><span>全部作品</span><span>一览</span></h1>
+            <p className="gl-intro-line">共收录 5 个项目。点击「查看详情」可预览截图或试玩核心机制，点击「完整介绍」进入独立项目页。</p>
+            <a className="gl-back" href={at('/#works')}>← 返回海报视图</a>
           </div>
           <Fan />
         </header>

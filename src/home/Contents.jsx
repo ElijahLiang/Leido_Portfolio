@@ -23,10 +23,10 @@ export default function Contents({ current, onClose, onGo }) {
           <span className="n">{poster.number ?? MARKS[poster.id]}</span>
           <b>{poster.label}</b>
           {poster.number === '01' && <i>新作</i>}
-          {poster.id === here && <em>你在这</em>}
+          {poster.id === here && <em>当前</em>}
         </button>
       </li>)}</ol>
-      <a className="ps-contents-out" href={at('/games')}>不想翻页？看作品列表 ↗</a>
+      <a className="ps-contents-out" href={at('/games')}>切换至作品列表视图 ↗</a>
     </nav>
   </div>;
 }

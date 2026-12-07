@@ -116,31 +116,11 @@ export function Cloud({ className = '', fill = C.cream, style }) {
   </Art>;
 }
 
-// The sun turns slowly about its own middle (the spin sits on an inner group, so the piece itself
-// can still stand up from its foot).
-export function Sun({ className = '', style }) {
-  const rays = fill => Array.from({ length: 12 }, (_, i) => <ellipse key={i} className="thin" rx="10" ry="22" cy="-58" transform={`rotate(${i * 30})`} fill={fill ?? (i % 2 ? C.honey : C.clay)} />);
-  return <Art w={170} h={170} box="-85 -85 170 170" className={className} style={style} shade={<>{rays('')}<circle r="42" /></>}>
-    <g className="sun-spin">
-      {rays()}
-      <circle r="42" fill={C.honey} />
-      <path className="thin" d="M-18 -4q6-6 12 0M6 -4q6-6 12 0M-10 14q10 8 20 0" fill="none" />
-      <ellipse className="ns" cx="-24" cy="10" rx="6" ry="3.5" fill={C.rose} /><ellipse className="ns" cx="24" cy="10" rx="6" ry="3.5" fill={C.rose} />
-    </g>
-  </Art>;
-}
-
 const MOON = 'M14 -48A50 50 0 1 0 14 48A60 60 0 0 1 14 -48Z';
 export function Moon({ className = '', style }) {
   return <Art w={120} h={120} box="-60 -60 120 120" className={className} style={style} shade={<path d={MOON} />}>
     <path d={MOON} fill={C.cream} />
     <circle className="thin" cx="-22" cy="-6" r="5" fill={C.stone} /><circle className="thin" cx="-12" cy="22" r="3.5" fill={C.stone} />
-  </Art>;
-}
-
-export function Birds({ className = '', style }) {
-  return <Art w={120} h={50} className={className} style={style}>
-    <path d="M6 30q10-12 20 0q10-12 20 0M60 14q8-10 16 0q8-10 16 0M84 40q6-8 12 0q6-8 12 0" fill="none" />
   </Art>;
 }
 
@@ -175,17 +155,6 @@ export function Umbrella({ className = '', style }) {
     <g>
       <path d={LIGHT} fill="#efd3e6" />
       <circle className="ns" cx="27" cy="106" r="1.8" fill={C.ink} /><circle className="ns" cx="36" cy="106" r="1.8" fill={C.ink} />
-    </g>
-  </Art>;
-}
-
-const FLAME = 'M60 4C80 36 108 54 102 92C98 128 84 166 60 166C34 166 16 130 16 96C16 66 34 56 38 30C46 46 50 52 54 52C56 32 52 18 60 4Z';
-export function Flame({ className = '', outer = '#e0582a', mid = C.honey, core = C.cream, style }) {
-  return <Art w={120} h={170} className={`ps-flame ${className}`} style={style} shade={<path d={FLAME} />}>
-    <g className="flame-lick">
-      <path d={FLAME} fill={outer} />
-      <path d="M60 52C74 72 86 84 82 106C80 126 72 152 60 152C46 152 36 132 36 110C36 92 48 86 50 70C54 78 58 78 60 52Z" fill={mid} />
-      <path className="thin" d="M60 100C66 110 70 118 68 130C66 140 54 140 52 130C50 120 58 116 60 100Z" fill={core} />
     </g>
   </Art>;
 }

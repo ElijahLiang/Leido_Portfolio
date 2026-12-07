@@ -37,7 +37,7 @@ const GAP = {
 };
 // Sounds the visitor asked for with a press, and the mini-games' own: never dropped for being one too many.
 const FREE = new Set(['select', 'flip', 'open', 'close', 'fold', 'windup', 'soundOn', 'copy', 'stamp',
-  'bonk', 'fireShort', 'fireLong', 'tick', 'count', 'hit', 'perfect', 'win', 'fail']);
+  'bonk', 'tick', 'count', 'hit', 'perfect', 'win', 'fail']);
 // A new turn of the pad silences what is left of the last landing.
 const TURNS = new Set(['tear', 'fall', 'slide', 'riffle', 'rocket']);
 
@@ -614,7 +614,7 @@ function liftSlots(lifts) {
 // One music box for the whole pad, tuned to C major pentatonic (C D E G A). It has no F and no B,
 // so the lyre's tune (re fa la sol) cannot turn up in any motif, and no motif climbs a minor then a
 // major third the way that tune begins. render.mjs checks both.
-const C5 = 523.25, E5 = 659.26, G5 = 783.99, A4 = 440;
+const C5 = 523.25, E5 = 659.26, G5 = 783.99;
 const C6 = 1046.5, D6 = 1174.66, E6 = 1318.51, G6 = 1567.98, A6 = 1760, C7 = 2093, E7 = 2637.02;
 const V = .14; // a motif's loudest note
 
@@ -629,14 +629,6 @@ const MOTIFS = {
     chime(G6, { at: at + .04, volume: V * 1.1 });
     chime(E6, { at: at + .2, volume: V * 1.05 });
   },
-  // The true fire's beat from the game: short, short, long.
-  'lost-light': at => {
-    chime(E5, { at, volume: V * .8, decay: .22, ping: .5 });
-    chime(E5, { at: at + .1, volume: V * .7, decay: .22, ping: .5 });
-    chime(A4, { at: at + .2, volume: V, decay: 1.1, ping: .5 });
-  },
-  // A postmark, then a buoy bell rocking twice.
-  'tide-echo': at => { thunk(at, .6); chime(G5, { at: at + .08, volume: V }); chime(G5, { at: at + .38, volume: V * .6 }); },
   // Two beats of the game's metronome, then the robot is back in tune.
   rhythm: at => { knock(at); knock(at + .125); chime(C6, { at: at + .25, volume: V * .9 }); chime(G6, { at: at + .25, volume: V * .5 }); },
   // A pencil tap, and a question.
@@ -793,18 +785,10 @@ const SOUNDS = {
 
   // --- the mini-games' own ---
   // The same notes as before, at the level of the paper around them; the low ones carry overtones so
-  // a phone still plays them. tick is the metronome of the No.05 game: the knock of its poster motif.
+  // a phone still plays them. tick is the metronome of the No.03 game: the knock of its poster motif.
   bonk: () => {
     body(277, { to: 185, duration: .11, volume: .32, partials: [.6, .8, .5, .3] });
     noise({ freq: 1100, q: 1.5, lp: 6000, attack: .001, decay: .02, volume: .8 });
-  },
-  fireShort: () => {
-    body(262, { duration: .14, volume: .32, partials: [.7, .8, .5, .3] });
-    noise({ buffer: pink, freq: 800, q: .8, hp: 300, attack: .005, decay: .07, volume: .6 });
-  },
-  fireLong: () => {
-    body(196, { duration: .5, volume: .19, partials: [.6, .8, .6, .35] });
-    noise({ buffer: pink, freq: 700, q: .8, hp: 300, attack: .008, decay: .12, volume: .5 });
   },
   tick: () => knock(0, { size: 4.4 }),
   count: () => beep(660, { type: 'sine', duration: .07, volume: .44 }),

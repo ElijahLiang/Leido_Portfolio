@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The mini-games, one per work (乘风, 荒地辨火, 收一条鱼, 调律智械, 让里拉响起)
+   The mini-games of 01 to 03 (让里拉响起, 乘风, 调律智械)
    and the big lyre on the No.01 poster. The demo rules came over unchanged
    from game.css, the old planet's stylesheet, and the poster lyre's .pl rules
    from the poster-scroll prototype; both were deleted in the clean-up.
@@ -68,41 +68,6 @@
 .wind-card:disabled { cursor: default; }
 .wind-card:disabled:not(.on) { opacity: .55; }
 
-.mini-fire { background: radial-gradient(ellipse 80% 40% at 50% 112%, #4a3a52 60%, transparent 61%), radial-gradient(ellipse 60% 30% at 10% 105%, #3d3b5e 60%, transparent 61%), linear-gradient(#232a47, #343d64); }
-.fires { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 9%; padding-bottom: 6px; }
-.fire { display: grid; justify-items: center; gap: 4px; padding: 10px 12px 6px; color: var(--paper); background: none; border: 1.5px dashed transparent; border-radius: 14px; cursor: pointer; font: 16px var(--font-body); }
-.fire svg { opacity: .2; transform-origin: 50% 100%; transition: opacity .06s, filter .06s; }
-.fire.on svg { opacity: 1; filter: drop-shadow(0 0 14px #e8a05e); }
-.fire.cold svg { opacity: .6; filter: hue-rotate(200deg) saturate(.8) drop-shadow(0 0 10px #b6a4d0); }
-.fire.right svg { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 22px var(--gold)); animation: flicker .3s ease-in-out infinite alternate; }
-.fire i { width: 64px; height: 12px; background: #8a5a3c; border: 1.5px solid var(--ink); border-radius: 6px; }
-.fire:hover, .fire:focus-visible { border-color: var(--stage); outline: none; }
-
-.mini-reel { background: #3e6f7d; }
-.sea { position: relative; flex: 1; min-height: 90px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 10px; background: linear-gradient(#f3e2c0 0 30%, #7db3bd 30%, #4c8794 70%, #2f5d6b); }
-.sea::after { content: ''; position: absolute; left: 0; right: 0; top: calc(30% - 6px); height: 12px; background: radial-gradient(circle at 10px 0, #7db3bd 9px, transparent 9.5px) 0 0 / 20px 12px repeat-x; }
-.sea::before { content: ''; position: absolute; z-index: 1; left: -4%; top: -6%; width: 16%; height: 5px; background: #8a5a3c; border-radius: 3px; rotate: 32deg; transform-origin: 0 0; }
-.rod-line {
-  position: absolute;
-  left: 7%;
-  top: 6%;
-  width: calc((3 + var(--line, 100) * .72) * 1%);
-  height: calc(54% + var(--bob, 0px));
-  background: linear-gradient(to bottom left, transparent calc(50% - 1px), #3d2f2b 50%, transparent calc(50% + 1px));
-}
-.fish { position: absolute; left: calc((10 + var(--line, 100) * .72) * 1%); top: calc(60% + var(--bob, 0px)); translate: -4px -50%; }
-.meters { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
-.meter { position: relative; display: block; height: 12px; border: 1.5px solid var(--paper); border-radius: 99px; overflow: hidden; }
-.meter i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: 99px; }
-.meter.tension b { position: absolute; left: 25%; width: 50%; inset-block: 0; background: #8fb07e55; }
-.meter.tension i { width: calc(var(--tension, 30) * 1%); background: var(--paper); }
-.meter.line i { width: calc(var(--line, 100) * 1%); background: var(--stage); }
-.mini-reel[data-warn="warn"] .meter.tension i { background: var(--gold); }
-.mini-reel[data-warn="danger"] .meter.tension i { background: #cf6e52; }
-.mini-reel[data-warn="danger"] .sea { animation: shake .1s steps(2) infinite; }
-.mini-reel[data-holding="true"] .reel-button { translate: 0 2px; box-shadow: none; }
-.reel-button { touch-action: none; }
-
 .mini-tune { background: radial-gradient(circle at 82% 50%, #5b4a80, transparent 60%), #2f2a4a; }
 .tune-stage { flex: 1; display: flex; align-items: center; gap: 14px; min-height: 80px; }
 .lane { position: relative; flex: 1; height: 64px; overflow: hidden; border-block: 1.5px dashed #f5ecd755; background: repeating-linear-gradient(90deg, #f5ecd70d 0 2px, transparent 2px 48px); }
@@ -124,16 +89,11 @@
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes bump { 40% { scale: 1.5; color: var(--accent); } }
-@keyframes flicker { 0% { transform: scale(.94, 1.04) skewX(-3deg); } 100% { transform: scale(1.04, .94) skewX(3deg); } }
-@keyframes shake { 50% { translate: 2px -2px; } }
 @keyframes bob { 50% { translate: 0 -6px; } }
 
 @media (max-width: 760px) {
   .mini { padding: 10px 12px; }
   .mini-result b { font-size: 38px; }
-  .fire i { width: 44px; }
-  .fires svg { width: 52px; height: 62px; }
-  .fish svg { width: 52px; height: 30px; }
   .wind-card { padding: 5px 8px 5px 14px; }
   .wind-card b { font-size: 16px; }
   .wind-card small { display: none; }

@@ -156,7 +156,7 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
   const toggle = () => { play(mode === 'play' ? 'fold' : 'windup'); setMode(mode === 'play' ? 'media' : 'play'); };
   const win = () => { setJustCleared(true); onWin?.(stage.minigame); };
   const isResearch = Boolean(stage.cases);
-  const pageLabel = isResearch ? '读研究笔记 ↗' : project.number === '07' ? '去项目页 ↗' : '去作品页 ↗';
+  const pageLabel = isResearch ? '阅读研究记录 ↗' : project.number === '05' ? '项目详情 ↗' : '完整项目页 ↗';
   const sub = work?.sub;
 
   return <div className={`sheet sheet-${work?.id ?? project.number}${leaving ? ' leaving' : ''}`} ref={sheet} data-tone={theme.tone} data-mode={mode} style={{
@@ -174,10 +174,10 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
       <span className="sheet-number" aria-hidden="true">{project.number}</span>
       <header className="sheet-top">
         <span className="sheet-no">No.<b>{project.number}</b></span>
-        <span className="sheet-kind">{project.category}{project.caseCount ? ` · ${project.caseCount} 个小实验` : ''}</span>
+        <span className="sheet-kind">{project.category}{project.caseCount ? ` · ${project.caseCount} 个原型` : ''}</span>
         {(cleared || justCleared) && <span className="sheet-clear">✿ 已通关</span>}
         <SoundButton className="sheet-sound" />
-        <button type="button" className="sheet-close" onClick={close} aria-label="关上这一页"><i aria-hidden="true">✕</i>{fine && <small aria-hidden="true">Esc</small>}</button>
+        <button type="button" className="sheet-close" onClick={close} aria-label="关闭详情"><i aria-hidden="true">✕</i>{fine && <small aria-hidden="true">Esc</small>}</button>
       </header>
 
       <div className="sheet-grid">
@@ -203,15 +203,15 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
               {media.length > 1 && <div className="sheet-strip" ref={strip}>{media.map((entry, i) => <button type="button" key={entry.src} className={i === index ? 'on' : undefined} onClick={() => { if (i !== index) { play('flip', i > index ? 1 : -1); setIndex(i); } }} aria-label={entry.caption} aria-current={i === index || undefined}>
                 <img src={entry.thumb} alt="" loading="lazy" decoding="async" />{entry.type !== 'image' && <i aria-hidden="true">▶</i>}
               </button>)}</div>}
-            </> : <div className="sheet-bar sheet-note"><p>{fine ? 'Esc 回到画面。这里只是一小段机制，完整的在作品页。' : '这里只是一小段机制，完整的在作品页。'}</p></div>}
+            </> : <div className="sheet-bar sheet-note"><p>{fine ? '按 Esc 返回画面。这里仅截取核心机制片段，完整内容请看项目页。' : '这里仅截取核心机制片段，完整内容请看项目页。'}</p></div>}
           </div>
 
           {isResearch
-            ? <div className="sheet-how"><h3>四个小实验</h3><ol className="sheet-cases">{stage.cases.map(entry => <li key={entry.id}><a href={entry.link}>
+            ? <div className="sheet-how"><h3>四个实验原型</h3><ol className="sheet-cases">{stage.cases.map(entry => <li key={entry.id}><a href={entry.link}>
               <img src={entry.thumb} alt="" loading="lazy" decoding="async" />
               <span><small>{entry.roman} · {entry.stage} · {entry.date}</small><b>{entry.title}</b><em>{entry.question}</em></span>
             </a></li>)}</ol></div>
-            : stage.moves && <div className="sheet-how"><h3>怎么玩</h3><ol className="sheet-moves">{stage.moves.map(([name, text]) => <li key={name}><b>{name}</b><span>{text}</span></li>)}</ol></div>}
+            : stage.moves && <div className="sheet-how"><h3>核心玩法</h3><ol className="sheet-moves">{stage.moves.map(([name, text]) => <li key={name}><b>{name}</b><span>{text}</span></li>)}</ol></div>}
         </section>
 
         <section className="sheet-info">
@@ -219,7 +219,7 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
           <p className="sheet-hook">{stage.hook}</p>
           <div className="sheet-actions">
             {stage.minigame && <button type="button" className="sheet-btn sheet-btn-play" ref={playButton} data-autofocus="" onClick={toggle} aria-pressed={mode === 'play'}>
-              {mode === 'play' ? '合上试玩' : `✦ 试玩 · ${stage.play}`}
+              {mode === 'play' ? '返回画面' : `✦ 试玩 · ${stage.play}`}
             </button>}
             <a className="sheet-btn" href={project.link} data-autofocus={stage.minigame ? undefined : ''}>{pageLabel}</a>
             {stage.links?.map(link => <a key={link.href} className="sheet-btn sheet-btn-ghost" href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}

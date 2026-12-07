@@ -37,10 +37,6 @@
 
 /* 天空岛 — dusk-pink paper and lilac ink */
 :root[data-page="sky-studio"] { --paper: #f3e4e6; --card: #fcf6f6; --muted: #7b6578; --accent: #8a5f9e; --accent-2: #e8a96a; --work: #ee93bb; --work-shade: #47224f; --work-ink: #47224f; }
-/* 丢失的光明 — a dusk-and-lantern night page; its work colour is the flame, because the paper is dark */
-:root[data-page="lost-light"] { --paper: #2b3454; --card: #36406a; --text: #f5ecd7; --muted: #bfc2da; --accent: #e8bb5e; --accent-2: #cf6e52; --shadow: #1c2238; --work: #f2772c; --work-shade: #000000; --work-ink: #3d2f2b; color-scheme: dark; }
-/* 上岸 — sand paper and sea ink */
-:root[data-page="tide-echo"] { --paper: #f3e7cf; --card: #fbf5e8; --accent: #3f7d8a; --accent-2: #e8a96a; --work: #19718f; --work-shade: #06344a; }
 /* 智械驯服专家 — lilac staff paper */
 :root[data-page="rhythm"] { --paper: #ece4f0; --card: #fbf7fb; --muted: #74627e; --accent: #8a63b8; --accent-2: #e8bb5e; --work: #4b2e92; --work-shade: #170c3d; }
 /* 鸿山博物馆 — museum sage with a cinnabar seal */
@@ -85,7 +81,6 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   border-top: 6px solid var(--work);
   border-bottom: 1.5px solid var(--ink);
 }
-:root[data-page="lost-light"] .global-nav { border-bottom-color: var(--text); }
 .global-nav::after {
   content: '';
   position: absolute;
@@ -115,9 +110,6 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .nav-mark:hover { translate: -1px -1px; box-shadow: 4px 5px 0 var(--ink); }
 .nav-mark:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--ink); }
 /* On the night page an ink shadow would vanish into the paper, so the pill casts the work's black. */
-:root[data-page="lost-light"] .nav-mark { box-shadow: 3px 4px 0 var(--work-shade); }
-:root[data-page="lost-light"] .nav-mark:hover { box-shadow: 4px 5px 0 var(--work-shade); }
-:root[data-page="lost-light"] .nav-mark:active { box-shadow: 1px 1px 0 var(--work-shade); }
 
 /* The work's number on a pill of its poster colour. */
 .nav-no {

@@ -142,8 +142,6 @@ export const EDGES = {
   cover: { kind: 'deckle' },
   'music-elf': { kind: 'meander' },
   'sky-studio': { kind: 'scallop' },
-  'lost-light': { kind: 'deckle', min: 6, max: 22 },
-  'tide-echo': { kind: 'wave' },
   rhythm: { kind: 'zigzag' },
   research: { kind: 'deckle', min: 2, max: 7, step: 10 }, // fine, like a notebook page
   museum: { kind: 'steps' },
@@ -212,7 +210,7 @@ function clipToWidth(points, W) {
 }
 
 // The clip-path for a sheet `width` px wide whose bottom edge is cut in `kind`: a kind name
-// ('deckle', 'scallop' …), a poster id ('lost-light' …) or an object { kind, ...sizes }.
+// ('deckle', 'scallop' …), a poster id ('research' …) or an object { kind, ...sizes }.
 // x is in px; y counts up from the bottom, so the same polygon fits a box of any height.
 export function edgePolygon(kind, seed = 1, width = 1440) {
   const given = typeof kind === 'string' ? (EDGES[kind] ?? { kind }) : kind;

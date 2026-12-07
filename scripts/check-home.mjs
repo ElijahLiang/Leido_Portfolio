@@ -19,40 +19,40 @@ const near = (actual, expected, tolerance, label) => assert.ok(Math.abs(actual -
 // ---------- route.js ----------
 
 check('stops', () => {
-  assert.equal(STOP_IDS.length, 11);
-  assert.equal(STOP_COUNT, 11);
-  assert.deepEqual(Object.values(NUMBER_STOP), [1, 3, 4, 5, 6, 7, 8]);
+  assert.equal(STOP_IDS.length, 9);
+  assert.equal(STOP_COUNT, 9);
+  assert.deepEqual(Object.values(NUMBER_STOP), [1, 3, 4, 5, 6]);
 });
 
 check('hash aliases', () => {
   const expected = {
-    cover: 0, home: 0, top: 0, works: 1, 'music-elf': 1, lyre: 2, 'music-elf-lyre': 2, 'sky-studio': 3, 'lost-light': 4,
-    'tide-echo': 5, rhythm: 6, 'rhythm-game-demo': 6, research: 7, 'ai-agent-game': 7, museum: 8, 'virtual-human': 8,
-    'embodied-intelligence': 8, about: 9, contact: 10,
+    cover: 0, home: 0, top: 0, works: 1, 'music-elf': 1, lyre: 2, 'music-elf-lyre': 2, 'sky-studio': 3,
+    rhythm: 4, 'rhythm-game-demo': 4, research: 5, 'ai-agent-game': 5, museum: 6, 'virtual-human': 6,
+    'embodied-intelligence': 6, about: 7, contact: 8,
   };
   for (const [alias, stop] of Object.entries(expected)) {
     assert.deepEqual(resolveHash(`#${alias}`), { stop }, `#${alias}`);
     assert.deepEqual(resolveHash(alias), { stop }, `${alias} without #`);
   }
   for (const [index, id] of STOP_IDS.entries()) assert.deepEqual(resolveHash(`#${id}`), { stop: index }, `stop id #${id}`);
-  assert.deepEqual(resolveHash('#Contact'), { stop: 10 }, 'case-insensitive');
-  assert.deepEqual(resolveHash('#ABOUT'), { stop: 9 }, 'case-insensitive');
+  assert.deepEqual(resolveHash('#Contact'), { stop: 8 }, 'case-insensitive');
+  assert.deepEqual(resolveHash('#ABOUT'), { stop: 7 }, 'case-insensitive');
 });
 
 check('hash open and play', () => {
   for (const [number, stop] of Object.entries(NUMBER_STOP)) {
     assert.deepEqual(resolveHash(`#open-${number}`), { stop, open: number }, `#open-${number}`);
     const play = resolveHash(`#play-${number}`);
-    if (number <= '05') assert.deepEqual(play, { stop, open: number, play: true }, `#play-${number}`);
+    if (number <= '03') assert.deepEqual(play, { stop, open: number, play: true }, `#play-${number}`);
     else assert.equal(play, null, `#play-${number} has no mini-game`);
   }
   assert.deepEqual(resolveHash('#open-03'), { stop: 4, open: '03' });
   assert.deepEqual(resolveHash('#play-02'), { stop: 3, open: '02', play: true });
-  assert.deepEqual(resolveHash('#OPEN-07'), { stop: 8, open: '07' });
+  assert.deepEqual(resolveHash('#OPEN-05'), { stop: 6, open: '05' });
 });
 
 check('hash: unknown and empty', () => {
-  for (const hash of ['', '#', undefined, null, '#nope', '#open-08', '#open-1', '#play-00', '#open-', '#constructor', '#toString', '#__proto__', '#works/extra', '#games'])
+  for (const hash of ['', '#', undefined, null, '#nope', '#open-06', '#open-07', '#lost-light', '#tide-echo', '#open-08', '#open-1', '#play-00', '#open-', '#constructor', '#toString', '#__proto__', '#works/extra', '#games'])
     assert.equal(resolveHash(hash), null, `${JSON.stringify(hash)} should be ignored`);
 });
 
@@ -168,7 +168,7 @@ check('dial and planet', () => {
     assert.ok(start.scale <= 1 && end.scale <= 1, `${W}: the planet box is never scaled up`);
     near(start.walker, Math.min(1.2, Math.max(.45, m.dot.d / 150)), 1e-9, `${W}: walker on the cover`);
     near(end.walker, m.phone ? .42 : .6, 1e-9, `${W}: walker on the dial`);
-    near(planetAt(10, m, dial).spin, -10 * 360 / 11 - 8, 1e-9, `${W}: spin`);
+    near(planetAt(8, m, dial).spin, -8 * 360 / 9 - 8, 1e-9, `${W}: spin`);
   }
 });
 
@@ -178,7 +178,7 @@ const pointsOf = polygon => polygon.slice('polygon('.length, -1).split(', ');
 
 check('edgePolygon: every kind and every poster', () => {
   const kinds = ['deckle', 'meander', 'scallop', 'wave', 'zigzag', 'steps', 'stamp'];
-  const posterIds = ['cover', 'music-elf', 'sky-studio', 'lost-light', 'tide-echo', 'rhythm', 'research', 'museum', 'about', 'contact'];
+  const posterIds = ['cover', 'music-elf', 'sky-studio', 'rhythm', 'research', 'museum', 'about', 'contact'];
   assert.deepEqual(Object.keys(EDGES), posterIds);
   for (const kind of [...kinds, ...posterIds]) {
     for (const width of [360, 390, 1280, 1440]) {
@@ -203,18 +203,16 @@ check('edgePolygon: every kind and every poster', () => {
   const [coverMin, coverMax] = depthRange('cover');
   assert.ok(coverMin >= 4 && coverMax <= 18, 'cover deckle is 4-18px deep');
   assert.equal(pointsOf(edgePolygon('cover', 3, 1440)).length, 2 + 41, 'cover deckle has 41 points');
-  const [lightMin, lightMax] = depthRange('lost-light');
-  assert.ok(lightMin >= 6 && lightMax <= 22, '03 deckle is 6-22px deep');
   const [notesMin, notesMax] = depthRange('research');
-  assert.ok(notesMin >= 2 && notesMax <= 7, '06 deckle is 2-7px deep');
+  assert.ok(notesMin >= 2 && notesMax <= 7, '04 deckle is 2-7px deep');
   assert.deepEqual(depthRange('music-elf'), [0, 18], '01 meander');
   assert.deepEqual(depthRange('sky-studio'), [0, 28], '02 scallop');
-  assert.deepEqual(depthRange('rhythm'), [0, 16], '05 zigzag');
-  assert.deepEqual(depthRange('museum'), [0, 16], '07 steps');
+  assert.deepEqual(depthRange('rhythm'), [0, 16], '03 zigzag');
+  assert.deepEqual(depthRange('museum'), [0, 16], '05 steps');
   assert.deepEqual(depthRange('about'), [0, 14], 'about scallop');
   assert.deepEqual(depthRange('contact'), [0, 9], 'contact stamp');
-  const [waveMin, waveMax] = depthRange('tide-echo');
-  assert.ok(waveMin >= 0 && waveMax <= 20 && waveMax - waveMin > 15, '04 wave swings 10px either way');
+  const [waveMin, waveMax] = depthRange('wave');
+  assert.ok(waveMin >= 0 && waveMax <= 20 && waveMax - waveMin > 15, 'the wave swings 10px either way');
   assert.deepEqual(edgePolygon({ kind: 'scallop', radius: 14 }, 5, 800), edgePolygon('about', 5, 800), 'an options object works like a poster id');
   assert.throws(() => edgePolygon('lace', 1, 800), /unknown edge kind/);
 });

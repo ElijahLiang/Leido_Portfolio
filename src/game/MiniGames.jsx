@@ -5,7 +5,7 @@ import { at } from '../base.js';
 import './ink.css';
 import './minigames.css';
 
-// Thirty-second mini-games, one per work. Each one mirrors a mechanic from its project page
+// Thirty-second mini-games for 01 to 03. Each one mirrors a mechanic from its project page
 // and calls onWin once when cleared.
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -190,179 +190,7 @@ function WindRide({ onWin }) {
       })}
     </div>
     <p className="mini-status" aria-live="polite">{message}</p>
-    {phase === 'won' && <Result title="Well done!" text="三阵风，都是你挑的歌吹起来的。" onRetry={retry} />}
-  </div>;
-}
-
-// ---------- 丢失的光明 · 荒地辨火 ----------
-
-const TRUE_FIRE = [140, 160, 140, 160, 560, 520];
-const FALSE_FIRES = [
-  [140, 300, 520, 200, 140, 520],
-  [560, 160, 140, 160, 140, 520],
-  [140, 160, 140, 160, 140, 160, 360, 400],
-  [300, 260, 300, 260, 300, 400],
-];
-function Flame() {
-  return <svg className="art" width="70" height="84" viewBox="0 0 70 84" aria-hidden="true">
-    <path d="M35 4C48 24 64 36 60 58C58 72 48 80 35 80C22 80 11 72 10 58C9 44 20 38 22 22C27 32 29 36 33 36C34 22 31 14 35 4Z" fill={C.clay} />
-    <path d="M35 32C43 44 50 50 48 62C47 70 41 74 35 74C28 74 23 70 23 62C23 54 30 50 30 42C32 46 35 46 35 32Z" fill={C.honey} />
-    <path className="thin" d="M35 52C39 57 41 60 40 65C39 68 31 68 30 65C29 61 34 59 35 52Z" fill={C.cream} />
-  </svg>;
-}
-
-function dealFires() {
-  const patterns = [...FALSE_FIRES].sort(() => Math.random() - .5).slice(0, 2);
-  const answer = Math.floor(Math.random() * 3);
-  patterns.splice(answer, 0, TRUE_FIRE);
-  return { patterns, answer, id: Math.random() };
-}
-
-function FireTest({ onWin }) {
-  const [deal, setDeal] = useState(dealFires);
-  const [round, setRound] = useState(0);
-  const [lit, setLit] = useState([false, false, false]);
-  const [cold, setCold] = useState([]);
-  const [right, setRight] = useState(null);
-  const [message, setMessage] = useState('真火的节奏稳定：短、短、长。把鼠标移到火上能听到它的节拍。');
-  const [won, setWon] = useState(false);
-  const focused = useRef(null);
-  const reduced = reducedMotion();
-
-  useEffect(() => {
-    if (reduced) { setLit([true, true, true]); }
-    const timers = [];
-    deal.patterns.forEach((pattern, index) => {
-      let step = 0;
-      const tick = () => {
-        const on = step % 2 === 0, duration = pattern[step % pattern.length];
-        if (!reduced) setLit(current => current.map((value, i) => (i === index ? on : value)));
-        if (on && focused.current === index) play(duration > 300 ? 'fireLong' : 'fireShort');
-        step++;
-        timers.push(setTimeout(tick, duration));
-      };
-      timers.push(setTimeout(tick, Math.random() * 400));
-    });
-    return () => timers.forEach(clearTimeout);
-  }, [deal, reduced]);
-
-  const pick = index => {
-    if (won || right !== null || cold.includes(index)) return;
-    if (index === deal.answer) {
-      play('win');
-      setRight(index);
-      if (round === 2) { setWon(true); setMessage('三簇真火都认出来了。天亮以前，你还能再走一步。'); onWin(); return; }
-      setMessage('短、短、长。提灯稳稳地亮着，这是真火。');
-      setTimeout(() => { setRound(round + 1); setDeal(dealFires()); setCold([]); setRight(null); setMessage('下一片荒地。再听一次。'); }, 1100);
-    } else {
-      play('fail');
-      setCold([...cold, index]);
-      setMessage('提灯先亮了一下，又转成冷紫。再听一次。');
-    }
-  };
-  useKeys({ down: event => { if (['1', '2', '3'].includes(event.key)) pick(Number(event.key) - 1); } }, [deal, round, cold, right, won]);
-  const retry = () => { setWon(false); setRound(0); setDeal(dealFires()); setCold([]); setRight(null); setMessage('真火的节奏稳定：短、短、长。'); };
-
-  return <div className="mini mini-fire">
-    <div className="mini-head"><span>荒地辨火</span><span>ROUND {round + 1}/3</span></div>
-    <div className="fires" role="group" aria-label="三簇火，选出真火">
-      {deal.patterns.map((_, index) => <button
-        key={`${deal.id}-${index}`}
-        className={`fire${lit[index] ? ' on' : ''}${cold.includes(index) ? ' cold' : ''}${right === index ? ' right' : ''}`}
-        onClick={() => pick(index)}
-        onPointerEnter={() => { focused.current = index; }} onPointerLeave={() => { focused.current = null; }}
-        onFocus={() => { focused.current = index; }} onBlur={() => { focused.current = null; }}
-        aria-label={`第 ${index + 1} 簇火`}
-      ><Flame /><i /><span>{index + 1}</span></button>)}
-    </div>
-    <p className="mini-status" aria-live="polite">{message}</p>
-    {won && <Result title="Well done!" text="你在荒地里辨认出了三簇真火。" onRetry={retry} />}
-  </div>;
-}
-
-// ---------- 上岸 · 收一条鱼 ----------
-
-function Fish() {
-  return <svg className="art" width="64" height="36" viewBox="0 0 64 36" aria-hidden="true">
-    <path d="M50 18L64 6V30Z" fill={C.clay} />
-    <path d="M4 18C12 4 36 2 52 18C36 34 12 32 4 18Z" fill={C.honey} />
-    <path className="thin" d="M22 10q-4 8 0 16M30 9q-4 9 0 18M38 11q-3 7 0 14" fill="none" />
-    <circle className="ns" cx="14" cy="16" r="2.4" fill={C.ink} />
-  </svg>;
-}
-
-function ReelIn({ onWin }) {
-  const root = useRef(null);
-  const sim = useRef(null);
-  const [status, setStatus] = useState('按住空格或按钮收线，让张力留在绿区里。');
-  const [result, setResult] = useState(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const s = sim.current = { tension: 30, line: 100, slack: 0, strain: 0, stamina: 1, holding: false, done: false, started: false, time: 0 };
-    let frame = 0, last = performance.now(), shown = '';
-    const say = text => { if (text !== shown) { shown = text; setStatus(text); } };
-    const finish = (text, win) => {
-      s.done = true; s.holding = false;
-      say(text);
-      setResult(win ? 'win' : 'lose');
-      play(win ? 'win' : 'fail');
-      if (win) onWin();
-    };
-    const step = now => {
-      const dt = Math.min(.05, (now - last) / 1000); last = now; s.time += dt;
-      if (!s.done && s.started) {
-        const surge = Math.max(0, Math.sin(s.time * 1.7) * Math.sin(s.time * .63)) * 55 * s.stamina;
-        s.tension = Math.max(0, Math.min(100, s.tension + ((s.holding ? 46 : -38) + surge) * dt));
-        const inZone = s.tension >= 25 && s.tension <= 75;
-        s.line = s.holding ? s.line - (inZone ? 24 : 9) * dt : Math.min(100, s.line + 1.5 * dt);
-        s.stamina = Math.max(.35, s.stamina - .03 * dt);
-        s.strain = s.tension > 92 ? s.strain + dt : Math.max(0, s.strain - dt * 2);
-        s.slack = s.tension < 8 ? s.slack + dt : 0;
-        if (s.strain > .9) finish('线断了。', false);
-        else if (s.slack > 2.2) finish('鱼脱钩了。', false);
-        else if (s.line <= 0) { s.line = 0; finish('钓上来了！', true); }
-        else say(s.tension > 80 ? '太紧了！' : s.tension < 15 ? '太松了！' : s.holding ? '收线中……' : '张力留在绿区里。');
-      }
-      const el = root.current;
-      el.style.setProperty('--tension', s.tension);
-      el.style.setProperty('--line', s.line);
-      el.style.setProperty('--bob', `${Math.sin(s.time * 4) * 3 + (s.tension > 60 ? 6 : 0)}px`);
-      el.dataset.warn = s.tension > 90 ? 'danger' : s.tension > 75 || s.tension < 15 ? 'warn' : '';
-      if (!s.done) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [attempt]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const hold = value => {
-    const s = sim.current;
-    if (!s || s.done) return;
-    if (value) s.started = true;
-    s.holding = value;
-    root.current.dataset.holding = value || '';
-  };
-  useKeys({
-    down: event => { if ((event.key === ' ' || event.key === 'Enter') && !event.target.closest?.('a, button:not(.reel-button)')) { event.preventDefault(); if (!event.repeat) hold(true); } },
-    up: event => { if (event.key === ' ' || event.key === 'Enter') hold(false); },
-  }, []);
-  const retry = () => { setResult(null); setStatus('按住空格或按钮收线，让张力留在绿区里。'); setAttempt(attempt + 1); };
-
-  return <div className="mini mini-reel" ref={root}>
-    <div className="mini-head"><span>收一条鱼</span><span>绿区 25 – 75</span></div>
-    <div className="sea">
-      <i className="rod-line" />
-      <div className="fish"><Fish /></div>
-    </div>
-    <div className="meters">
-      <span>张力</span><span className="meter tension" role="meter" aria-label="张力" aria-valuemin={0} aria-valuemax={100}><i /><b /></span>
-      <span>线长</span><span className="meter line" role="meter" aria-label="剩余线长" aria-valuemin={0} aria-valuemax={100}><i /></span>
-    </div>
-    <div className="mini-foot">
-      <button className="game-button primary reel-button" onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture?.(event.pointerId); hold(true); }} onPointerUp={() => hold(false)} onPointerCancel={() => hold(false)} onLostPointerCapture={() => hold(false)} disabled={Boolean(result)}>按住收线</button>
-      <p className="mini-status" aria-live="polite">{status}</p>
-    </div>
-    {result && <Result title={result === 'win' ? 'Well done!' : 'Oh no…'} text={result === 'win' ? '钓上来了！第七天之前，你还能钓很多条。' : status} onRetry={retry} />}
+    {phase === 'won' && <Result title="试玩完成" text="三段风场都已成功触发。" onRetry={retry} />}
   </div>;
 }
 
@@ -474,10 +302,10 @@ function TuneUp({ onWin }) {
         playing: total ? `PERFECT ${stats.perfect} · GOOD ${stats.good} · MISS ${stats.miss}` : '跟上节拍……',
         full: '能量充满！再按一次，释放修复指令。',
         failed: '失律仍在继续。再来一次？',
-        won: '修复完成。智械回到了理性的频率。',
+        won: '修复完成，智械已恢复正常频率。',
       }[phase]}</p>
     </div>
-    {phase === 'won' && <Result title="Well done!" text={`PERFECT ${stats.perfect} · GOOD ${stats.good} · MISS ${stats.miss}`} onRetry={start} />}
+    {phase === 'won' && <Result title="调律完成" text={`PERFECT ${stats.perfect} · GOOD ${stats.good} · MISS ${stats.miss}`} onRetry={start} />}
   </div>;
 }
 
@@ -656,9 +484,9 @@ function LyreBench({ onWin, variant = 'bench', active = true }) {
 
   // The win card is the only place the link to the full design document appears.
   const egg = (className, linkClass, retryClass) => won && <div className={className} role="status">
-    <b>弹对了</b>
-    <span>re fa la sol，是游戏里学会的第一段旋律。<br />弹对的人能看到完整的策划案：</span>
-    <a className={linkClass} href={DESIGN_DOC} target="_blank" rel="noopener noreferrer">翻开《音律精灵》策划案 ↗</a>
+    <b>已解锁</b>
+    <span>re fa la sol 是游戏里的第一段旋律。<br />完整策划案已为你打开：</span>
+    <a className={linkClass} href={DESIGN_DOC} target="_blank" rel="noopener noreferrer">查看《音律精灵》完整策划案 ↗</a>
     <button className={retryClass} onClick={retry}>↻ 再弹一遍</button>
   </div>;
 
@@ -719,7 +547,7 @@ function LyreBench({ onWin, variant = 'bench', active = true }) {
 export default function MiniGame({ kind, onWin }) {
   const ref = useRef(null);
   useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
-  const Game = { wind: WindRide, fire: FireTest, reel: ReelIn, tune: TuneUp, lyre: LyreBench }[kind];
+  const Game = { wind: WindRide, tune: TuneUp, lyre: LyreBench }[kind];
   return <div className="mini-host" ref={ref} tabIndex={-1}>{Game && <Game onWin={onWin} />}</div>;
 }
 

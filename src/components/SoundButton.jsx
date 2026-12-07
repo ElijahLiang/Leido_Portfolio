@@ -35,11 +35,11 @@ export default function SoundButton({ className = '', tag = false }) {
     className={`sound-btn ${className}`.trim()}
     data-sound={state}
     onClick={flipSound}
-    aria-label={on ? '关掉声音' : '打开声音'}
+    aria-label={on ? '关闭音效' : '开启音效'}
     aria-pressed={on}
     aria-keyshortcuts="M"
   >
     <Icon name={state === 'off' ? 'mute' : 'sound'} />
-    {tag && <span className="sound-tag" aria-hidden="true">点一下开声音</span>}
+    {tag && <span className="sound-tag" aria-hidden="true">开启音效</span>}
   </button>;
 }

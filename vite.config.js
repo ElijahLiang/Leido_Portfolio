@@ -10,7 +10,7 @@ export default defineConfig({
     outDir: 'dist',
     target: 'es2020',
     rollupOptions: {
-      input: Object.fromEntries(['index', 'ai-agent-game', 'sky-studio', 'lost-light', 'tide-echo', 'rhythm-game-demo', 'embodied-intelligence', 'music-elf'].map(name => [name, resolve(process.cwd(), `${name}.html`)])),
+      input: Object.fromEntries(['index', 'ai-agent-game', 'sky-studio', 'rhythm-game-demo', 'embodied-intelligence', 'music-elf'].map(name => [name, resolve(process.cwd(), `${name}.html`)])),
       output: {
         manualChunks: {
           react: ['react', 'react-dom'],
