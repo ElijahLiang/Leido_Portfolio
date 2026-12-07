@@ -121,9 +121,23 @@
 .sn-menu-nav a:hover span, .sn-menu-nav a:focus-visible span { color: var(--honey); }
 .sn-menu-nav a:hover b, .sn-menu-nav a:focus-visible b { opacity: 1; translate: 0 0; }
 
-.sn-menu-more { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: auto; padding-top: 28px; font-size: 16px; letter-spacing: 1px; }
-.sn-menu-more a { display: inline-flex; align-items: center; min-height: 44px; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 100% 1.5px no-repeat; }
-.sn-menu-more a:hover { color: var(--honey); }
+/* The two small links are cream pills like the wordmark: 16px cream type straight on the vermilion
+   would be too faint to read (3.8:1). */
+.sn-menu-more { display: flex; flex-wrap: wrap; gap: 14px 16px; margin-top: auto; padding-top: 28px; font-size: 16px; letter-spacing: 1px; }
+.sn-menu-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px 1px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out), background-color .2s;
+}
+.sn-menu-more a:hover, .sn-menu-more a:focus-visible { translate: -1px -2px; box-shadow: 4px 6px 0 var(--ink); background-color: var(--honey); }
+.sn-menu-more a:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--ink); }
 
 .sn-menu :focus-visible { outline: 3px dashed var(--cream); outline-offset: 5px; }
 
@@ -143,5 +157,28 @@
   .sn-toggle { margin-left: auto; }
   .sn-menu { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
   .sn-menu-nav a { gap: 0 12px; padding: 8px 0 12px; }
-  .sn-menu-more { gap: 0 24px; }
+  .sn-menu-more { gap: 14px 12px; }
+}
+
+/* /games: the sound button between the links and 目录 +, a cream pill like the wordmark. */
+.sn-sound {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.sn-sound:hover, .sn-sound:focus-visible { translate: -1px -2px; box-shadow: 4px 6px 0 var(--ink); }
+.sn-sound:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--ink); }
+@media (max-width: 760px), (max-aspect-ratio: 3/4) {
+  .sn-sound { margin-left: auto; }
+  .sn-sound + .sn-toggle { margin-left: 0; }
 }

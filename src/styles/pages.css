@@ -40,7 +40,7 @@
 /* 丢失的光明 — a dusk-and-lantern night page; its work colour is the flame, because the paper is dark */
 :root[data-page="lost-light"] { --paper: #2b3454; --card: #36406a; --text: #f5ecd7; --muted: #bfc2da; --accent: #e8bb5e; --accent-2: #cf6e52; --shadow: #1c2238; --work: #f2772c; --work-shade: #000000; --work-ink: #3d2f2b; color-scheme: dark; }
 /* 上岸 — sand paper and sea ink */
-:root[data-page="tide-echo"] { --paper: #f3e7cf; --card: #fbf5e8; --accent: #3f7d8a; --accent-2: #e8a96a; --work: #1c80a3; --work-shade: #06344a; }
+:root[data-page="tide-echo"] { --paper: #f3e7cf; --card: #fbf5e8; --accent: #3f7d8a; --accent-2: #e8a96a; --work: #19718f; --work-shade: #06344a; }
 /* 智械驯服专家 — lilac staff paper */
 :root[data-page="rhythm"] { --paper: #ece4f0; --card: #fbf7fb; --muted: #74627e; --accent: #8a63b8; --accent-2: #e8bb5e; --work: #4b2e92; --work-shade: #170c3d; }
 /* 鸿山博物馆 — museum sage with a cinnabar seal */
@@ -192,7 +192,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   font-size: 15px;
   border-top: 1.5px dashed var(--line);
 }
-.page-footer p { max-width: 520px; font-size: 13px; color: var(--muted); text-align: center; }
+/* The small credit line is a little darker than --muted, so 13px type still reads at 4.5:1 on each page's paper. */
+.page-footer p { max-width: 520px; font-size: 13px; color: color-mix(in srgb, var(--muted) 70%, var(--text)); text-align: center; }
 .page-footer a:hover { color: var(--accent); }
 
 /* ---------- 鸿山博物馆 (museum case page) ---------- */

@@ -4,10 +4,11 @@
 // invisible track (No.01 owns two: its poster and its lyre). The pure maths lives in engine.js.
 import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { at } from '../base.js';
-import { ArtDefs, Astronaut, Icon } from '../game/Art';
+import SoundButton, { flipSound } from '../components/SoundButton';
+import { ArtDefs, Astronaut } from '../game/Art';
 import StageCard from '../game/StageCard';
-import { audioOut, play, setMuted, unlockAudio } from '../game/sfx';
-import { markCleared, numberOfGame, readProgress, saveProgress } from '../progress.js';
+import { play, setMuted, unlockAudio, wakeOnPress } from '../game/sfx';
+import { markCleared, numberOfGame, readProgress } from '../progress.js';
 import { posters, stops, STOP_COUNT, THEME, themeOf, works } from '../works.js';
 import Contents from './Contents';
 import Cover from './Cover';
@@ -75,7 +76,14 @@ export default function Home() {
   const [markShown, setMarkShown] = useState(false);
   const [contents, setContents] = useState(false);
   const [sheet, setSheet] = useState(null);
-  const [progress, setProgress] = useState(readProgress);
+  // The stored mute reaches sfx.js before the first render, so the sound button never shows the wrong state.
+  const [progress, setProgress] = useState(() => {
+    const saved = readProgress();
+    setMuted(saved.muted);
+    return saved;
+  });
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
   const [toast, setToast] = useState(null);
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const engine = useRef(null);
@@ -149,7 +157,14 @@ export default function Home() {
     setContents(false);
     setSheet({ project, playing });
   }, []);
-  const winLyre = useCallback(() => setProgress(markCleared('01')), []);
+  // A mini-game won (on the poster's lyre or in a work's sheet). The first time the lyre is solved,
+  // the rosette gets its stamp when No.01's poster next comes to rest: once, never on a later visit.
+  const stampDue = useRef(false);
+  const clearGame = useCallback(number => {
+    if (number === '01' && !progressRef.current.cleared.includes('01')) stampDue.current = true;
+    setProgress(markCleared(number));
+  }, []);
+  const winLyre = useCallback(() => clearGame('01'), [clearGame]);
   const toastTimer = useRef(0);
   const say = useCallback(text => {
     clearTimeout(toastTimer.current);
@@ -157,8 +172,7 @@ export default function Home() {
     toastTimer.current = setTimeout(() => setToast(null), 2200);
   }, []);
   const copy = useCallback(async (text, label) => {
-    try { await navigator.clipboard.writeText(text); say(`已复制${label}`); } catch { say(`${label}：${text}`); }
-    play('coin');
+    try { await navigator.clipboard.writeText(text); say(`已复制${label}`); play('copy'); } catch { say(`${label}：${text}`); }
   }, [say]);
   const launch = useCallback(() => {
     const root = rootRef.current;
@@ -166,16 +180,33 @@ export default function Home() {
     root.dataset.launch = '';
     setTimeout(() => { delete root.dataset.launch; go(0, { jump: true }); }, reducedRef.current ? 0 : 650);
   }, [go]);
-  const hint = useCallback(() => play('select'), []);
-  const toggleMute = useCallback(() => setProgress(previous => {
-    const muted = !previous.muted;
-    setMuted(muted);
-    if (!muted) { unlockAudio(); play('select'); }
-    return saveProgress({ muted });
-  }), []);
-  const openContents = useCallback(() => { unlockAudio(); play('open'); setContents(true); }, []);
+  // The cover's tabs tick for a mouse that is moving, or for keyboard focus. When the pad slides a
+  // tab under a mouse at rest (the rocket coming back to the cover), Chrome still fires pointerenter
+  // with no move: quiet. A mouse that goes from rest straight onto a tab gets its tick from the next move.
+  const lastMove = useRef(-Infinity), hoverAt = useRef(-Infinity);
+  useEffect(() => {
+    const moved = event => {
+      if (event.pointerType !== 'mouse') return;
+      const now = performance.now();
+      lastMove.current = now;
+      if (now - hoverAt.current < 50) { hoverAt.current = -Infinity; play('tab'); }
+    };
+    window.addEventListener('pointermove', moved, { capture: true, passive: true });
+    return () => window.removeEventListener('pointermove', moved, true);
+  }, []);
+  const hint = useCallback(via => {
+    const now = performance.now();
+    if (via === 'focus' || now - lastMove.current < 120) play('tab');
+    else hoverAt.current = now;
+  }, []);
+  // M: the toast says what happened, because the bar may be hidden behind a sheet.
+  const soundKey = useCallback(() => {
+    const muted = flipSound();
+    if (muted !== null) say(muted ? '声音关了' : '声音开了');
+  }, [say]);
+  const openContents = useCallback(() => { unlockAudio(); play('strips', posters.length); setContents(true); }, []);
   const closeContents = useCallback(() => { play('close'); setContents(false); }, []);
-  const closeSheet = useCallback(() => { play('close'); setSheet(null); }, []);
+  const closeSheet = useCallback(() => setSheet(null), []); // the sheet plays its own close
 
   // ---------- the document: snapping, sound, reduced motion ----------
   useLayoutEffect(() => {
@@ -185,33 +216,20 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    setMuted(progress.muted);
-    // Sound wakes up after the first touch or key, as browsers require. Making the audio context
-    // can hold the page up for a moment (Chrome asks its audio service for the speakers first), so
-    // it is made once the pad has stood still for a second, never in a turn. The buttons that make
-    // a sound straight away (sheets, contents, mute, the lyre) wake it themselves. Until the page
-    // has had a click, tap or key (a swipe is not one), the browser would not let it play, so
-    // nothing is made yet.
-    let timer = 0;
-    const make = () => { if (navigator.userActivation?.hasBeenActive !== false) unlockAudio(); };
-    const wake = () => {
-      const out = audioOut();
-      if (!out) {
-        clearTimeout(timer);
-        timer = setTimeout(() => (engine.current ? engine.current.whenStill(make) : make()));
-      } else if (out.context.state !== 'running') make(); // made already, only asleep: cheap to wake
-    };
-    const GESTURES = ['pointerdown', 'pointerup', 'keydown'];
-    GESTURES.forEach(type => window.addEventListener(type, wake, true));
+    // Sound wakes on the visitor's first real press (a click, a tap that did not scroll, a key), as
+    // browsers require. Making the audio context can hold the page up for a moment (Chrome asks its
+    // audio service for the speakers first), so that first making waits until the pad has stood
+    // still (whenStill), never in a turn. The buttons that make a sound straight away (sheets,
+    // contents, the sound button and M, the lyre) wake it themselves.
+    const stopWaking = wakeOnPress({ later: run => (engine.current ? engine.current.whenStill(run) : run()) });
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const change = () => setReduced(motion.matches);
     motion.addEventListener('change', change);
     return () => {
-      clearTimeout(timer);
-      GESTURES.forEach(type => window.removeEventListener(type, wake, true));
+      stopWaking();
       motion.removeEventListener('change', change);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   // The serif has to be in before the name can be cut out of the cover.
   useEffect(() => {
@@ -250,7 +268,11 @@ export default function Home() {
     const stepper = wheelStepper();
     const fine = window.matchMedia('(pointer: fine)');
     let tops = [], frame = 0, lastY = window.scrollY, rest = 0, still = 0, tween = 0, aim = null, jumping = false;
-    let lastTear = -Infinity, lastWidth = -1, mark = null, settle = false, seen = -1, planetBox = 0;
+    let lastWidth = -1, mark = null, settle = false, seen = -1, planetBox = 0;
+    let voiced = false;      // the running turn has made its sound (go() makes it at the start)
+    let settled = false;     // the first landing of a visit (load, restored session, deep link) is silent
+    let lastTurn = -Infinity;
+    let liftsFor = '', lifts = []; // each sheet's shown pop-up pieces (their --li), per screen size
     const written = [];
     let drawnAt = 0; // the progress last drawn: reading scrollY again would force a fresh layout
     let wantFar = [], unpark = 0, touchFrom = null;
@@ -288,6 +310,26 @@ export default function Home() {
         // Each sheet's torn bottom edge, cut to the screen's width.
         posters.forEach((poster, i) => sheets[i].style.setProperty('--edge', edgePolygon(poster.id, i + 3, W)));
       }
+    };
+
+    // One sound per turn, at its start. `pos` is where the pad is (it may be between stops); `seconds`
+    // is when the turn ends, so a falling sheet lands on time.
+    const turnSound = (pos, to, seconds) => {
+      const from = stopAt(pos);
+      if (from === to) return;
+      const n = Math.abs(to - from), way = Math.sign(to - from);
+      if (n >= 2) play('riffle', n, Math.max(.3, seconds), way);
+      else if (stops[from].poster === stops[to].poster) play('slide', way); // No.01's poster and its lyre
+      else if (way > 0) play('tear');
+      else play('fall', seconds);
+    };
+    // The --li slots of the pieces that show at this screen size: phones hide some of them.
+    const liftSlots = i => {
+      const size = `${window.innerWidth}x${window.innerHeight}`;
+      if (liftsFor !== size) { liftsFor = size; lifts = []; }
+      return lifts[i] ??= [...sheets[i].querySelectorAll('.lift')]
+        .filter(el => el.getClientRects().length)
+        .map(el => Number(el.style.getPropertyValue('--li')) || 0);
     };
 
     const draw = () => {
@@ -345,22 +387,30 @@ export default function Home() {
 
       const now = stopAt(at);
       if (now !== seen) {
-        const first = seen < 0;
+        const was = seen;
         seen = now;
         tell(() => setCurrent(now));
-        if (!first && !jumping && performance.now() - lastTear >= 150) { lastTear = performance.now(); play('tear'); }
+        // A finger moving the pad: the sound comes as the sheet passes halfway.
+        if (was >= 0 && !tween && !voiced && performance.now() - lastTurn >= 150) {
+          lastTurn = performance.now();
+          turnSound(was, now, .24);
+        }
       }
     };
     const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
 
-    // A sheet that has come to rest stands its pieces up, with a soft flick.
+    // A sheet that has come to rest stands its pieces up, each with a soft flick, and plays its poster's tune.
     const land = () => {
-      let fresh = false;
+      let fresh = -1;
       sheets.forEach((el, i) => {
         const c = cache[i];
-        if (c.state === 'on' && !c.landed) { c.landed = true; el.dataset.landed = ''; fresh = true; }
+        if (c.state === 'on' && !c.landed) { c.landed = true; el.dataset.landed = ''; fresh = i; }
       });
-      if (fresh) play('rise', [0, .07]);
+      const k = stopAt(drawnAt);
+      if (settled && fresh >= 0) play('arrive', stops[k].id, liftSlots(fresh));
+      if (settled && k === 1 && stampDue.current) { stampDue.current = false; play('stamp'); }
+      settled = true;
+      voiced = false;
       // The sheets that have come near are drawn just after the landing, unless the pad is moving again.
       clearTimeout(unpark);
       unpark = setTimeout(() => {
@@ -373,7 +423,7 @@ export default function Home() {
       waitQuiet();
       // Focus left on a poster that has gone by moves to the one on screen (to the lyre on its stop),
       // so Enter and Tab carry on from here, not from a hidden button.
-      const k = stopAt(drawnAt), focused = document.activeElement;
+      const focused = document.activeElement;
       if (focused && stage.contains(focused) && Number(focused.closest('[data-stop]')?.dataset.stop) !== k) {
         stage.querySelector(`[data-stop="${k}"]`)?.focus({ preventScroll: true });
       }
@@ -395,11 +445,14 @@ export default function Home() {
       const to = clamp(Math.round(k), 0, STOP_COUNT - 1);
       const top = tops[to] ?? markers[to].offsetTop;
       const from = scrollPos = window.scrollY;
+      const pos = p(); // where the pad is now, maybe between stops (not `at`: that is the base-path import)
       stopTween();
       if (Math.abs(from - top) < 1) { land(); finishTurn(); return; }
       // A jump asks for the pictures at its far end straight away; a one-page turn finds them loaded.
       if (Math.abs(to - p()) >= 1.5) startTransition(() => setRest(to));
       if (reducedRef.current) {
+        turnSound(pos, to, .05); // no motion: a fall lands at once, a riffle takes .3 s
+        voiced = true;
         scrollToY(top);
         draw();
         land();
@@ -411,7 +464,8 @@ export default function Home() {
       const duration = n >= 2 ? JUMP_MS : TURN_MS;
       aim = to;
       jumping = n >= 2 || (jump && n > 1);
-      if (jumping) play('page', Math.min(n, 4));
+      turnSound(pos, to, duration / 1000);
+      voiced = true;
       html.classList.add('ps-tweening');
       const start = performance.now();
       const step = time => {
@@ -457,6 +511,7 @@ export default function Home() {
     const takeOver = event => {
       if (!tween || event.target.closest?.('[aria-modal="true"]')) return;
       stopTween();
+      voiced = false;
       stepper.reset();
       settle = event.pointerType === 'mouse';
     };
@@ -587,9 +642,11 @@ export default function Home() {
   // ---------- keys ----------
   useEffect(() => {
     const keydown = event => {
-      if (event.altKey || event.ctrlKey || event.metaKey || overlayRef.current) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
       if (target.closest?.('input, textarea, select, [contenteditable="true"], video, iframe')) return;
+      if (event.key === 'm' || event.key === 'M') { if (!event.repeat) soundKey(); return; }
+      if (overlayRef.current) return;
       const onControl = Boolean(target.closest?.('button, a, [role="button"]'));
       // A turn in flight is re-aimed from where it is heading.
       const from = engine.current?.aim() ?? engine.current?.here() ?? currentRef.current;
@@ -602,7 +659,6 @@ export default function Home() {
       } else if (['ArrowDown', 'PageDown', 'ArrowRight'].includes(event.key) || (event.key === ' ' && !event.shiftKey && !onControl)) to = from + 1;
       else if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(event.key) || (event.key === ' ' && event.shiftKey && !onControl)) to = from - 1;
       else if (event.key === 'Home' || event.key === 'End') { to = event.key === 'Home' ? 0 : STOP_COUNT - 1; jump = true; }
-      else if (event.key === 'm' || event.key === 'M') { if (!event.repeat) toggleMute(); return; }
       else if (event.key === 'Enter' && !onControl) {
         // Enter on the page itself opens the work on screen; on the cover it turns to No.01.
         const poster = stops[currentRef.current].poster;
@@ -613,11 +669,12 @@ export default function Home() {
       }
       if (to === null) return;
       event.preventDefault();
+      if (event.repeat && engine.current?.aim() != null) return; // a held key: one page per turn
       go(to, { jump });
     };
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
-  }, [go, open, toggleMute]);
+  }, [go, open, soundKey]);
 
   // Tabbing into a poster that is not on screen turns the pad to it.
   useEffect(() => {
@@ -669,7 +726,7 @@ export default function Home() {
     <header className="ps-bar" inert={overlay || undefined}>
       <button type="button" ref={markRef} className="ps-mark" onClick={() => go(0, { jump: true })} aria-label="回到封面" data-show={markShown || undefined} tabIndex={markShown ? undefined : -1} aria-hidden={markShown ? undefined : 'true'}>Leido<em>.</em></button>
       <div className="ps-bar-right">
-        <button type="button" className="ps-pill ps-icon" onClick={toggleMute} aria-label={progress.muted ? '打开声音' : '关掉声音'} aria-pressed={!progress.muted}><Icon name={progress.muted ? 'mute' : 'sound'} /></button>
+        <SoundButton className="ps-pill ps-icon ps-sound" tag />
         <button type="button" className="ps-pill ps-pill-ink" onClick={openContents}>目录</button>
         <a className="ps-pill" href={at('/games')}>作品列表 ↗</a>
       </div>
@@ -726,13 +783,13 @@ export default function Home() {
     <div className="ps-track" aria-hidden="true">{stops.map(entry => <div key={entry.id} className="ps-stop" />)}</div>
     <span className="ps-safe" aria-hidden="true" />
 
-    {contents && <Contents current={current} onClose={closeContents} onGo={k => { setContents(false); requestAnimationFrame(() => go(k, { jump: true })); }} />}
+    {contents && <Contents current={current} onClose={closeContents} onGo={k => { setContents(false); if (k === currentRef.current) play('close'); requestAnimationFrame(() => go(k, { jump: true })); }} />}
     {sheet && <StageCard
       project={sheet.project}
       theme={sheetTheme}
       startPlaying={sheet.playing}
       cleared={progress.cleared.includes(sheet.project.number)}
-      onWin={kind => setProgress(markCleared(numberOfGame[kind]))}
+      onWin={kind => clearGame(numberOfGame[kind])}
       onClose={closeSheet}
     />}
     {toast && <p className="ps-toast" role="status">{toast}</p>}

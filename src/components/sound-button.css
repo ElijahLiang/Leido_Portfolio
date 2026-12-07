@@ -1,0 +1,17 @@
+/* The sound button (SoundButton.jsx). Its paper look comes from the bar it sits in (.ps-pill on the
+   homepage, .sheet-sound in a work's sheet, .sn-sound on /games). What is the same everywhere: while
+   sound has not started yet the waves are dashed and a honey dot sits on the button. */
+.sound-btn { position: relative; }
+.sound-btn[data-sound="locked"] .icon-sound path + path { stroke-dasharray: 1.6 2.4; }
+.sound-btn[data-sound="locked"]::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--honey, #e8bb5e);
+  border: 1.5px solid var(--ink, #3d2f2b);
+  pointer-events: none;
+}

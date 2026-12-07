@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { at } from '../base.js';
 import { Header, Menu } from '../components/SiteNavigation';
+import SoundButton, { flipSound } from '../components/SoundButton';
 import { ArtDefs } from '../game/Art';
 import StageCard from '../game/StageCard';
 import { stages } from '../game/stages';
-import { play, setMuted, unlockAudio } from '../game/sfx';
+import { play, setMuted, unlockAudio, wakeOnPress } from '../game/sfx';
 import { markCleared, numberOfGame, readProgress } from '../progress.js';
 import { THEME, contact, works } from '../works.js';
 import '../game/ink.css';
@@ -111,7 +112,12 @@ function Footer({ onCopy }) {
 export default function GalleryPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheet, setSheet] = useState(null); // { work, playing }
-  const [cleared, setCleared] = useState(() => readProgress().cleared);
+  // The stored mute reaches sfx.js before the first render, so the sound button never shows the wrong state.
+  const [cleared, setCleared] = useState(() => {
+    const saved = readProgress();
+    setMuted(saved.muted);
+    return saved.cleared;
+  });
   const [toast, setToast] = useState(null); // { text, id }
   const closeMenu = useRef(() => setMenuOpen(false)).current;
 
@@ -126,8 +132,9 @@ export default function GalleryPage() {
       document.head.append(meta);
     }
     meta.content = PAPER;
-    setMuted(readProgress().muted);
-    return () => root.classList.remove('gl-doc');
+    // Sound wakes on the visitor's first real press (a click, a tap that did not scroll, a key).
+    const stopWaking = wakeOnPress();
+    return () => { root.classList.remove('gl-doc'); stopWaking(); };
   }, []);
 
   // The page behind an open sheet stays put.
@@ -145,14 +152,25 @@ export default function GalleryPage() {
   }, [toast]);
 
   const open = (work, playing = false) => { unlockAudio(); play('open'); setSheet({ work, playing }); };
-  const close = () => { play('close'); setSheet(null); };
+  const close = () => setSheet(null); // the sheet plays its own close
   const win = kind => { if (numberOfGame[kind]) setCleared(markCleared(numberOfGame[kind]).cleared); };
   const say = text => setToast({ text, id: Date.now() });
+  // M switches the sound on and off, here as on the homepage; the toast says which.
+  useEffect(() => {
+    const keydown = event => {
+      if ((event.key !== 'm' && event.key !== 'M') || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target.closest?.('input, textarea, select, [contenteditable="true"], video, iframe')) return;
+      const muted = flipSound();
+      if (muted !== null) say(muted ? '声音关了' : '声音开了');
+    };
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const copyWechat = async () => {
     unlockAudio();
     try {
       await navigator.clipboard.writeText(contact.wechat);
-      play('coin');
+      play('copy');
       say('已复制微信号');
     } catch {
       say(`微信号：${contact.wechat}`);
@@ -163,7 +181,7 @@ export default function GalleryPage() {
   return <>
     <ArtDefs />
     <div className="gl" inert={menuOpen || sheet !== null}>
-      <Header onMenu={() => setMenuOpen(true)} />
+      <Header onMenu={() => setMenuOpen(true)} tools={<SoundButton className="sn-sound" />} />
       <main className="gl-main" id="main-content">
         <header className="gl-intro">
           <div className="gl-intro-copy">

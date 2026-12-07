@@ -32,8 +32,11 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      # Pages has no rewrites: serve the app for unknown paths too, so /games (the plain list) opens.
+      # Pages has no rewrites: serve the app for unknown paths too.
       - run: cp dist/index.html dist/404.html
+      # public/games makes /games a folder, so Pages answers it from games/index.html. Put the app there too,
+      # so the plain list opens with a 200 and not through the 404 page.
+      - run: cp dist/index.html dist/games/index.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

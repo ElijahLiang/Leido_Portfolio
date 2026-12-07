@@ -408,3 +408,27 @@
 @media (prefers-reduced-motion: reduce) {
   .sheet, .sheet.leaving, .sheet-tiles span, .sheet-image { animation: none; }
 }
+
+/* A work's sheet: the sound button sits left of the close button, in the bar's paper style. */
+.sheet-sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 4px 0 var(--hard);
+  cursor: pointer;
+  transition: translate .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.sheet-sound:hover, .sheet-sound:focus-visible { translate: -1px -2px; box-shadow: 4px 6px 0 var(--hard); }
+.sheet-sound:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--hard); }
+.sheet-sound:focus-visible { outline: 3px dashed var(--honey); outline-offset: 5px; }
+.sheet[data-tone="dark"] .sheet-sound:focus-visible { outline-color: var(--ink); }
+.sheet-sound + .sheet-close { margin-left: 0; }
+@media (max-width: 760px), (max-aspect-ratio: 3/4) { .sheet-sound { width: 44px; height: 44px; } }

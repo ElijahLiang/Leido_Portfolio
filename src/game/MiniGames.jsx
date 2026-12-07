@@ -514,7 +514,9 @@ async function pluck(name, when = 0) {
   if (!buffer) return;
   const source = out.context.createBufferSource();
   source.buffer = buffer;
-  source.connect(out.master);
+  const level = out.context.createGain();
+  level.gain.value = .6; // the strings at the top of the paper band (-22.6 dBFS), still the loudest thing in the sheet
+  source.connect(level).connect(out.master);
   source.start(start);
 }
 // Wakes the sound on the first press or listen, and starts loading the strings.

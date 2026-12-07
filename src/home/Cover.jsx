@@ -45,8 +45,8 @@ function Cover({ metrics, fontsReady, go, onHint }) {
         className="cv-tab"
         style={{ '--tab-bg': THEME[poster.id].bg, '--tab-fg': THEME[poster.id].fg }}
         onClick={() => go(poster.start, { jump: true })}
-        onPointerEnter={event => { if (event.pointerType === 'mouse') onHint(); }}
-        onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onHint(); }}
+        onPointerEnter={event => { if (event.pointerType === 'mouse') onHint('hover'); }}
+        onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onHint('focus'); }}
       >
         <i>{poster.number ?? MARKS[poster.id]}</i>
         <b>{poster.short}</b>

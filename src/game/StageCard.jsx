@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import SoundButton from '../components/SoundButton';
 import MiniGame from './MiniGames';
 import { stages } from './stages';
 import { play } from './sfx';
@@ -63,14 +64,18 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
   const closing = useRef(null);
 
   // Closing slides the sheet back down first; the caller hears about it once it is off the screen.
+  // Its sound goes with the slide, not after it.
   const close = () => {
     if (closing.current) return;
+    play('close');
     if (reducedMotion()) { closing.current = true; onClose(); return; }
     setLeaving(true);
     closing.current = setTimeout(onClose, 380);
   };
   useEffect(() => () => clearTimeout(closing.current), []);
-  const leavePlay = () => { play('close'); setMode('media'); };
+  // The title tiles knock as they land; the opener has already played 'open'.
+  useEffect(() => { play('tiles', tiles.length); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const leavePlay = () => { play('fold'); setMode('media'); };
   const ref = useModal(mode === 'play' ? leavePlay : close);
 
   // useModal has just put focus on the first action, without scrolling. On a phone or beside a long
@@ -101,7 +106,7 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
   const item = media[index];
   const step = direction => {
     if (media.length < 2) return;
-    play('select');
+    play('flip', direction);
     setIndex((index + direction + media.length) % media.length);
   };
   useEffect(() => {
@@ -148,7 +153,7 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
     };
   }, [covering, theme.bg]);
 
-  const toggle = () => { play(mode === 'play' ? 'close' : 'coin'); setMode(mode === 'play' ? 'media' : 'play'); };
+  const toggle = () => { play(mode === 'play' ? 'fold' : 'windup'); setMode(mode === 'play' ? 'media' : 'play'); };
   const win = () => { setJustCleared(true); onWin?.(stage.minigame); };
   const isResearch = Boolean(stage.cases);
   const pageLabel = isResearch ? '读研究笔记 ↗' : project.number === '07' ? '去项目页 ↗' : '去作品页 ↗';
@@ -171,6 +176,7 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
         <span className="sheet-no">No.<b>{project.number}</b></span>
         <span className="sheet-kind">{project.category}{project.caseCount ? ` · ${project.caseCount} 个小实验` : ''}</span>
         {(cleared || justCleared) && <span className="sheet-clear">✿ 已通关</span>}
+        <SoundButton className="sheet-sound" />
         <button type="button" className="sheet-close" onClick={close} aria-label="关上这一页"><i aria-hidden="true">✕</i>{fine && <small aria-hidden="true">Esc</small>}</button>
       </header>
 
@@ -194,7 +200,7 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
                 <span>{index + 1} / {media.length}</span>
                 <button type="button" onClick={() => step(1)} aria-label="下一张" disabled={media.length < 2}>▶</button>
               </div>
-              {media.length > 1 && <div className="sheet-strip" ref={strip}>{media.map((entry, i) => <button type="button" key={entry.src} className={i === index ? 'on' : undefined} onClick={() => { if (i !== index) { play('select'); setIndex(i); } }} aria-label={entry.caption} aria-current={i === index || undefined}>
+              {media.length > 1 && <div className="sheet-strip" ref={strip}>{media.map((entry, i) => <button type="button" key={entry.src} className={i === index ? 'on' : undefined} onClick={() => { if (i !== index) { play('flip', i > index ? 1 : -1); setIndex(i); } }} aria-label={entry.caption} aria-current={i === index || undefined}>
                 <img src={entry.thumb} alt="" loading="lazy" decoding="async" />{entry.type !== 'image' && <i aria-hidden="true">▶</i>}
               </button>)}</div>}
             </> : <div className="sheet-bar sheet-note"><p>{fine ? 'Esc 回到画面。这里只是一小段机制，完整的在作品页。' : '这里只是一小段机制，完整的在作品页。'}</p></div>}

@@ -8,13 +8,14 @@ export { contact };
 
 // Paper and ink for each poster: the paper (`bg`), the type (`fg`), the cut-out accent (`hi`) and the
 // colour of its hard shadows (`shade`). `tone` names the type: light type on dark paper, or dark on
-// light. The sheet's letter tiles alternate `tileA` and `tileB`.
+// light. The sheet's letter tiles alternate `tileA` and `tileB`. Small cream type has to read at 4.5:1 on
+// its paper, which is why 04's sea is #19718f and not the lighter #1c80a3 of the first sketches.
 export const THEME = {
   cover: { bg: '#d9542f', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#5c1a0a', tone: 'light' },
   'music-elf': { bg: '#1c4a4f', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#081d20', tone: 'light', tileA: { bg: '#e8bb5e', fg: '#3d2f2b' }, tileB: { bg: '#fbf5e8', fg: '#1c4a4f' } },
   'sky-studio': { bg: '#ee93bb', fg: '#47224f', hi: '#fbf5e8', shade: '#47224f', tone: 'dark', tileA: { bg: '#47224f', fg: '#fbf5e8' }, tileB: { bg: '#fbf5e8', fg: '#47224f' } },
   'lost-light': { bg: '#24150f', fg: '#fbf5e8', hi: '#f2772c', shade: '#000000', tone: 'light', tileA: { bg: '#f2772c', fg: '#24150f' }, tileB: { bg: '#fbf5e8', fg: '#24150f' } },
-  'tide-echo': { bg: '#1c80a3', fg: '#fbf5e8', hi: '#f4d48f', shade: '#06344a', tone: 'light', tileA: { bg: '#f4d48f', fg: '#06344a' }, tileB: { bg: '#fbf5e8', fg: '#1c80a3' } },
+  'tide-echo': { bg: '#19718f', fg: '#fbf5e8', hi: '#f4d48f', shade: '#06344a', tone: 'light', tileA: { bg: '#f4d48f', fg: '#06344a' }, tileB: { bg: '#fbf5e8', fg: '#19718f' } },
   rhythm: { bg: '#4b2e92', fg: '#fbf5e8', hi: '#f6c75a', shade: '#170c3d', tone: 'light', tileA: { bg: '#f6c75a', fg: '#170c3d' }, tileB: { bg: '#fbf5e8', fg: '#4b2e92' } },
   research: { bg: '#3d6a47', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#132a19', tone: 'light', tileA: { bg: '#e8bb5e', fg: '#132a19' }, tileB: { bg: '#fbf5e8', fg: '#3d6a47' } },
   museum: { bg: '#b4361e', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#420e04', tone: 'light', tileA: { bg: '#e8bb5e', fg: '#420e04' }, tileB: { bg: '#fbf5e8', fg: '#b4361e' } },

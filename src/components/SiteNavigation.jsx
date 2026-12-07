@@ -59,13 +59,14 @@ export function Menu({ close, navigate }) {
   </div>;
 }
 
-export function Header({ onMenu }) {
+export function Header({ onMenu, tools }) {
   const here = trim(window.location.pathname);
   return <header className="sn-header">
     <a className="sn-mark" href={at('/')} aria-label="Leido 首页">Leido<em>.</em></a>
     <nav className="sn-nav" aria-label="主导航">{links.map(link => <a key={link.href} href={link.href} aria-current={trim(link.href) === here ? 'page' : undefined}>
       {link.label}{link.arrow && <span aria-hidden="true"> ↗</span>}
     </a>)}</nav>
+    {tools}
     <button className="sn-toggle" onClick={onMenu} aria-haspopup="dialog" aria-controls="site-menu">目录 +</button>
   </header>;
 }

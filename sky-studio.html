@@ -399,7 +399,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     playButton.disabled = true;
     playButton.textContent = '载入中……';
     const ids = loops.map(button => button.dataset.loop);
-    const buffers = await Promise.all(ids.map(id => fetch(`/games/sky-studio/loops/${id}.mp3`)
+    // relative to the page, so the loops load wherever the site is served from (GitHub Pages adds /Leido_Portfolio/)
+    const buffers = await Promise.all(ids.map(id => fetch(new URL(`games/sky-studio/loops/${id}.mp3`, document.baseURI))
       .then(response => response.arrayBuffer()).then(data => context.decodeAudioData(data)).catch(() => null)));
     start = context.currentTime + .1;
     ids.forEach((id, i) => {
