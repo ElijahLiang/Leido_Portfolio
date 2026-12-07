@@ -5,7 +5,7 @@ import { at } from '../base.js';
 import './ink.css';
 import './minigames.css';
 
-// Thirty-second stall demos. Each one mirrors a mechanic from its project page
+// Thirty-second mini-games, one per work. Each one mirrors a mechanic from its project page
 // and calls onWin once when cleared.
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +48,7 @@ const SKY_ROUNDS = [
   { place: '钟岛', lane: '旋律', color: '#f0c05e', reach: 34, goal: 16, loops: ['melody_hers', 'melody_answer'], intro: '外婆只哼得出一句。钟岛还在更高的地方。', hint: '她的那一句不够高。用你自己的回答试试？', done: '你的回答，比她的那一句飞得更高。' },
 ];
 
-// Loops play through the stall's own audio context, so the mute button covers them too.
+// Loops play through the site's one audio context (sfx.js), so the sound button covers them too.
 const loopBuffers = new Map();
 function loadLoop(id) {
   const out = audioOut();

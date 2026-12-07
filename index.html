@@ -7,6 +7,13 @@
   <meta name="theme-color" content="#d9542f" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%238fb07e' stroke='%233d2f2b' stroke-width='5'/%3E%3C/svg%3E">
   <title>Leido — 游戏设计与创意开发</title>
+  <!-- What the cover paints first, asked for while the scripts are still on their way (the app only finds
+       them once it has rendered). Vite hashes the font URLs and puts the base path on the pictures. -->
+  <link rel="preload" href="/src/home/fonts/wenkai-first.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/games/thumbs/music-elf-strum-m.webp" as="image" fetchpriority="high" media="(max-width: 760px), (max-aspect-ratio: 3/4)" />
+  <link rel="preload" href="/games/music-elf/strum.webp" as="image" fetchpriority="high" media="(min-width: 761px) and (min-aspect-ratio: 3/4)" />
   </head>
 <body>
   <div id="root"></div>

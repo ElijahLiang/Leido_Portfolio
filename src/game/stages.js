@@ -1,8 +1,8 @@
 import { caseUrl, researchCases } from '../research/data';
 import { at } from '../base.js';
 
-// Briefing data for each story stall, keyed by project number. Copy is taken from
-// the project pages; `thumb` feeds the stall windows, `src` the briefing viewer.
+// Briefing data for each work, keyed by project number. Copy is taken from
+// the project pages; `thumb` is the small picture, `src` the briefing viewer.
 const shot = (game, name, caption) => ({ type: 'image', thumb: at(`/games/thumbs/${game}-${name}-s.webp`), src: at(`/games/thumbs/${game}-${name}-m.webp`), caption });
 
 export const stages = {

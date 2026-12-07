@@ -1,11 +1,11 @@
 /* ==========================================================================
-   The mini-games: the stall demos (乘风, 荒地辨火, 收一条鱼, 调律智械, 让里拉响起)
+   The mini-games, one per work (乘风, 荒地辨火, 收一条鱼, 调律智械, 让里拉响起)
    and the big lyre on the No.01 poster. The demo rules came over unchanged
    from game.css, the old planet's stylesheet, and the poster lyre's .pl rules
    from the poster-scroll prototype; both were deleted in the clean-up.
    ========================================================================== */
 
-/* ---------- stall demos ---------- */
+/* ---------- the mini-games ---------- */
 
 .mini-host { position: absolute; inset: 0; outline: none; }
 .mini {
