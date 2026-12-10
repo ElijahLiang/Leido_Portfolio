@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ee93bb">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%238fb07e' stroke='%233d2f2b' stroke-width='5'/%3E%3C/svg%3E">
-<title>天空岛 Sky Studio — Leido</title>
-<meta name="description" content="天空岛 Sky Studio：以创作为回忆的音乐叙事游戏。收集乐句，在织歌机上编一首自己的歌，让音乐变成风。">
+<title>记忆的回声 Echoes of Memory — Leido</title>
+<meta name="description" content="记忆的回声：以创作为回忆的音乐叙事游戏。收集乐句，在织歌机上编一首自己的歌，让音乐变成风。附 3 分钟实机演示。">
 <link rel="stylesheet" href="/src/styles/pages.css">
 <style>
 /* Dusk-pink paper and lilac ink. Pictures are matted frames; the music is the game's own. */
@@ -166,7 +166,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .loop { padding: 10px 26px 10px 16px; }
   .loop b { font-size: 17px; }
   .loop[aria-pressed="true"]::after { right: 8px; font-size: 18px; }
-  .hero h1 { left: 20px; bottom: 20px; padding: 12px 20px 14px; }
+  .hero h1 { left: 20px; bottom: 20px; padding: 12px 20px 14px; font-size: 13vw; }
   .frame figcaption { left: 18px; bottom: 18px; }
 }
 </style>
@@ -180,8 +180,19 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 <main>
   <figure class="frame full hero">
     <img src="/games/sky-studio/ribbon-ride.webp" alt="一团小小的光撑着蕾丝伞，在黄昏的浮空岛之间乘风飞行" fetchpriority="high">
-    <h1 class="poster-title">天空岛<em>Sky Studio</em></h1>
+    <h1 class="poster-title">记忆的回声<em>Echoes of Memory</em></h1>
   </figure>
+
+  <section class="demo" aria-label="实机演示">
+    <div class="demo-frame">
+      <button class="demo-play" type="button" data-bvid="BV1bUCjzdEDa" data-title="《记忆的回声》实机演示 · Bilibili 播放器" aria-label="播放《记忆的回声》实机演示，3 分钟，视频托管于 Bilibili">
+        <img src="/games/sky-studio/to-pavilion.webp" alt="" loading="lazy" decoding="async">
+        <span class="demo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.6v16.8L20 12z"/></svg></span>
+        <span class="demo-label" aria-hidden="true">GAMEPLAY · 3:03<b>实机演示</b></span>
+      </button>
+    </div>
+    <p class="demo-note">视频托管于 Bilibili · <a href="https://www.bilibili.com/video/BV1bUCjzdEDa/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a></p>
+  </section>
 
   <p class="line">外婆的摇篮曲，<em>散在了风里。</em><small>音乐创作 × 叙事探索 · 毕业设计原型 · UNITY 6</small></p>
 
@@ -442,5 +453,6 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   render();
 })();
 </script>
+<script type="module" src="/src/pages/demo-video.js"></script>
 </body>
 </html>

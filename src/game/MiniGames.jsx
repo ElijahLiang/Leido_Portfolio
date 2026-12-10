@@ -28,7 +28,7 @@ function Result({ title, text, onRetry }) {
   </div>;
 }
 
-// ---------- 天空岛 · 乘风 ----------
+// ---------- 记忆的回声 · 乘风 ----------
 
 // Each vent listens to one lane of the song and the notes decide the wind: a struck note
 // throws you to reach × ½ × velocity², a held note blows a column reach × velocity tall

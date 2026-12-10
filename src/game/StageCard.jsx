@@ -9,9 +9,10 @@ import './ink.css';
 import './sheet.css';
 
 // A work, opened: one more full-bleed poster slid up over the page, in the colours of the work's
-// own poster. The title is cut into tiles down the left, the pictures (or the mini-game) sit in a
-// framed viewer with "how it plays" under them, and the story, the buttons and the facts fill the
-// right. The homepage and /games both open works with it.
+// own poster. The title runs across the top in the poster's thick-cut letters; under it the
+// pictures (or the mini-game) sit in a framed viewer with "how it plays" below, and the story, the
+// buttons and the facts fill the right. A work with a demo film opens on it, its player in the
+// viewer. The homepage and /games both open works with it.
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOP_BAR = 72; // below the sticky top bar, a focused control counts as on screen
@@ -164,10 +165,6 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
     '--sheet-fg': theme.fg,
     '--sheet-hi': theme.hi,
     '--sheet-shade': theme.shade,
-    '--tile-a-bg': theme.tileA?.bg ?? theme.hi,
-    '--tile-a-fg': theme.tileA?.fg ?? 'var(--ink)',
-    '--tile-b-bg': theme.tileB?.bg ?? 'var(--cream)',
-    '--tile-b-fg': theme.tileB?.fg ?? theme.bg,
     '--stage': stage.color,
   }}>
     <div className="sheet-paper" ref={ref} role="dialog" aria-modal="true" aria-label={`No.${project.number} ${project.title}`}>
@@ -181,17 +178,20 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
       </header>
 
       <div className="sheet-grid">
-        <h2 className="sheet-tiles" aria-label={project.title} style={{ '--n': tiles.length, '--n-fit': tiles.length + (sub ? sub.length * .3 : 0) }}>
-          {tiles.map((ch, i) => <span key={i} aria-hidden="true" style={{ '--i': i }} data-latin={/^[A-Za-z]+$/.test(ch) || undefined}>{ch}</span>)}
-          {sub && <small aria-hidden="true">{sub}</small>}
-        </h2>
+        <div className="sheet-head">
+          <h2 className="sheet-title" aria-label={project.title} style={{ '--n': tiles.length }}>
+            {sub && <small aria-hidden="true">{sub}</small>}
+            <b aria-hidden="true">{tiles.map((ch, i) => <span key={i} style={{ '--i': i }} data-latin={/^[A-Za-z]+$/.test(ch) || undefined}>{ch}</span>)}</b>
+          </h2>
+          <p className="sheet-en" lang="en">{stage.english}</p>
+        </div>
 
         <section className="sheet-media" aria-label={mode === 'play' ? '试玩' : '画面'}>
           <div className="sheet-view">
-            <div className={`sheet-viewer${mode === 'play' ? ' playing' : ''}`} ref={viewer}>
+            <div className={`sheet-viewer${mode === 'play' ? ' playing' : item.type === 'embed' ? ' film' : ''}`} ref={viewer}>
               {mode === 'play'
                 ? <MiniGame kind={stage.minigame} onWin={win} />
-                : <MediaItem item={item} key={item.src} title={project.title} />}
+                : <MediaItem item={item} key={item.src} title={project.title} ready={risen} />}
             </div>
             {mode === 'media' ? <>
               <div className="sheet-bar">
@@ -215,7 +215,6 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
         </section>
 
         <section className="sheet-info">
-          <p className="sheet-en" lang="en">{stage.english}</p>
           <p className="sheet-hook">{stage.hook}</p>
           <div className="sheet-actions">
             {stage.minigame && <button type="button" className="sheet-btn sheet-btn-play" ref={playButton} data-autofocus="" onClick={toggle} aria-pressed={mode === 'play'}>
@@ -235,9 +234,17 @@ export default function StageCard({ project, cleared = false, onClose, onWin, st
 }
 
 // One picture, film or embedded player in the viewer. A picture shows its small copy at once and
-// fades the full one in over it when it arrives.
-function MediaItem({ item, title }) {
+// fades the full one in over it when it arrives. A player from another site (Bilibili) is shown as
+// it is, ready to play. It is a heavy page of its own, so it goes in only once the sheet has
+// finished sliding up (`ready`) and the slide stays smooth on a phone; the film's picture holds its
+// place until then, and under the player until the player has drawn itself.
+const showLoaded = event => event.currentTarget.classList.add('loaded');
+
+function MediaItem({ item, title, ready }) {
   if (item.type === 'video') return <video src={item.src} poster={item.poster} controls preload="none" playsInline aria-label={item.caption} />;
-  if (item.type === 'embed') return <iframe src={item.src} title={`${title} · ${item.caption}`} allowFullScreen referrerPolicy="no-referrer" loading="lazy" />;
-  return <div className="sheet-image" style={{ backgroundImage: `url("${item.thumb}")` }}><img src={item.src} alt={item.caption} decoding="async" onLoad={event => event.currentTarget.classList.add('loaded')} /></div>;
+  if (item.type === 'embed') return <>
+    <div className="sheet-image" style={{ backgroundImage: `url("${item.thumb}")` }}>{item.poster && <img src={item.poster} alt="" decoding="async" onLoad={showLoaded} />}</div>
+    {ready && <iframe src={item.src} title={`${title} · ${item.caption}`} allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="no-referrer" />}
+  </>;
+  return <div className="sheet-image" style={{ backgroundImage: `url("${item.thumb}")` }}><img src={item.src} alt={item.caption} decoding="async" onLoad={showLoaded} /></div>;
 }

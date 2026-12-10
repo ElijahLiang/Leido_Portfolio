@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1c4a4f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%238fb07e' stroke='%233d2f2b' stroke-width='5'/%3E%3C/svg%3E">
 <title>音律精灵 Music Elf — Leido</title>
-<meta name="description" content="音律精灵 Music Elf：动作战斗 × 音乐解谜游戏。听辨环境中的旋律并在编曲台装配为技能，在六幕关卡中探索古希腊里拉琴的传承脉络。">
+<meta name="description" content="音律精灵 Music Elf：动作战斗 × 音乐解谜游戏。听辨环境中的旋律并在编曲台装配为技能，在六幕关卡中探索古希腊里拉琴的传承脉络。附第一章实机演示。">
 <link rel="stylesheet" href="/src/styles/pages.css">
 <style>
 /* Parchment, a teal-and-gold mosaic, and a lyre that plays. Pictures are matted frames. */
@@ -161,7 +161,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 <body>
 <nav class="global-nav" aria-label="作品集导航">
   <a class="nav-mark" href="./">Leido<em>.</em></a><span class="nav-no">No.01</span><a href="games">作品列表 ↗</a>
-  <span class="nav-works"><a href="sky-studio.html">天空岛 ↗</a><a href="rhythm-game-demo.html">智械驯服专家 ↗</a><a href="embodied-intelligence.html">鸿山博物馆 ↗</a></span><a href="./#contact">联系我 ↗</a>
+  <span class="nav-works"><a href="sky-studio.html">记忆的回声 ↗</a><a href="rhythm-game-demo.html">智械驯服专家 ↗</a><a href="embodied-intelligence.html">鸿山博物馆 ↗</a></span><a href="./#contact">联系我 ↗</a>
 </nav>
 
 <main>
@@ -170,6 +170,17 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     <h1 class="poster-title">音律精灵<em>Music Elf · No.01</em></h1>
     <span class="hero-stamp" aria-hidden="true">新作</span>
   </figure>
+
+  <section class="demo" aria-label="实机演示">
+    <div class="demo-frame">
+      <button class="demo-play" type="button" data-bvid="BV1YCCjzFEB6" data-title="《音律精灵》第一章实机演示 · Bilibili 播放器" aria-label="播放《音律精灵》第一章实机演示，21 分钟，视频托管于 Bilibili">
+        <img src="/games/music-elf/title.webp" alt="" loading="lazy" decoding="async">
+        <span class="demo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.6v16.8L20 12z"/></svg></span>
+        <span class="demo-label" aria-hidden="true">GAMEPLAY · 第一章 · 21:16<b>实机演示</b></span>
+      </button>
+    </div>
+    <p class="demo-note">视频托管于 Bilibili · <a href="https://www.bilibili.com/video/BV1YCCjzFEB6/" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a></p>
+  </section>
 
   <p class="line">课程命题是以「传递」为主题，<br>设计一款<em>动作解谜</em>游戏。<small>第一章《梦中的里拉》 · Unity 6 实机截图</small></p>
 
@@ -336,7 +347,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 <footer class="page-footer">
   <a href="./#music-elf">← 返回首页</a>
   <p>页面截图均取自 Unity 6 实机运行画面，琴声来自游戏内的七弦采样。</p>
-  <a href="sky-studio.html">下一个作品：天空岛 ↗</a>
+  <a href="sky-studio.html">下一个作品：记忆的回声 ↗</a>
 </footer>
 
 <script>
@@ -495,5 +506,6 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   try { if (localStorage.getItem(KEPT)) wake(true); } catch { /* storage off: the lyre starts quiet */ }
 })();
 </script>
+<script type="module" src="/src/pages/demo-video.js"></script>
 </body>
 </html>

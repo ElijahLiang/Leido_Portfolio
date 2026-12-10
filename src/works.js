@@ -8,15 +8,14 @@ export { contact };
 
 // Paper and ink for each poster: the paper (`bg`), the type (`fg`), the cut-out accent (`hi`) and the
 // colour of its hard shadows (`shade`). `tone` names the type: light type on dark paper, or dark on
-// light. The sheet's letter tiles alternate `tileA` and `tileB`. Small cream type has to read at 4.5:1 on
-// its paper.
+// light. Small cream type has to read at 4.5:1 on its paper.
 export const THEME = {
   cover: { bg: '#d9542f', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#5c1a0a', tone: 'light' },
-  'music-elf': { bg: '#1c4a4f', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#081d20', tone: 'light', tileA: { bg: '#e8bb5e', fg: '#3d2f2b' }, tileB: { bg: '#fbf5e8', fg: '#1c4a4f' } },
-  'sky-studio': { bg: '#ee93bb', fg: '#47224f', hi: '#fbf5e8', shade: '#47224f', tone: 'dark', tileA: { bg: '#47224f', fg: '#fbf5e8' }, tileB: { bg: '#fbf5e8', fg: '#47224f' } },
-  rhythm: { bg: '#4b2e92', fg: '#fbf5e8', hi: '#f6c75a', shade: '#170c3d', tone: 'light', tileA: { bg: '#f6c75a', fg: '#170c3d' }, tileB: { bg: '#fbf5e8', fg: '#4b2e92' } },
-  research: { bg: '#3d6a47', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#132a19', tone: 'light', tileA: { bg: '#e8bb5e', fg: '#132a19' }, tileB: { bg: '#fbf5e8', fg: '#3d6a47' } },
-  museum: { bg: '#b4361e', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#420e04', tone: 'light', tileA: { bg: '#e8bb5e', fg: '#420e04' }, tileB: { bg: '#fbf5e8', fg: '#b4361e' } },
+  'music-elf': { bg: '#1c4a4f', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#081d20', tone: 'light' },
+  'sky-studio': { bg: '#ee93bb', fg: '#47224f', hi: '#fbf5e8', shade: '#47224f', tone: 'dark' },
+  rhythm: { bg: '#4b2e92', fg: '#fbf5e8', hi: '#f6c75a', shade: '#170c3d', tone: 'light' },
+  research: { bg: '#3d6a47', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#132a19', tone: 'light' },
+  museum: { bg: '#b4361e', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#420e04', tone: 'light' },
   about: { bg: '#f2e4c8', fg: '#3d2f2b', hi: '#d65a37', shade: '#3d2f2b', tone: 'dark' },
   contact: { bg: '#252e56', fg: '#fbf5e8', hi: '#e8bb5e', shade: '#0a0f27', tone: 'light' },
 };
@@ -27,7 +26,7 @@ const byNumber = Object.fromEntries(projects.map(project => [project.number, pro
 // poster's plain spoken pitch; `tiles` spell the title on the sheet, with an optional `sub` under them.
 export const works = [
   { number: '01', id: 'music-elf', short: '音律精灵', kicker: '新作 · 动作战斗 × 音乐解谜 · Unity 6', line: '以古希腊里拉琴为线索的动作解谜游戏。先听辨环境中的旋律，再通过编曲台装配为技能，用于破盾、控场与解谜。', tiles: ['音', '律', '精', '灵'], project: byNumber['01'] },
-  { number: '02', id: 'sky-studio', short: '天空岛', kicker: '音乐创作 × 叙事探索 · Unity 6', line: '在浮空岛间收集外婆遗落的乐句，用「织歌机」自由编曲。不同声部实时生成不同形态的风，托举你飞向高处。', tiles: ['天', '空', '岛'], project: byNumber['02'] },
+  { number: '02', id: 'sky-studio', short: '记忆的回声', kicker: '音乐创作 × 叙事探索 · Unity 6', line: '在浮空岛间收集外婆遗落的乐句，用「织歌机」自由编曲。不同声部实时生成不同形态的风，托举你飞向高处。', tiles: ['记', '忆', '的', '回', '声'], project: byNumber['02'] },
   { number: '03', id: 'rhythm', short: '智械驯服专家', kicker: '音游 × 战斗 · Demo', line: '将音游判定与回合攻防结合的玩法原型。踩准节拍蓄力释放修复指令，同时格挡失控智械的反击。', tiles: ['智', '械', '驯', '服', '专', '家'], project: byNumber['03'] },
   { number: '04', id: 'research', short: 'AI 叙事研究', kicker: '玩法研究 · 4 个原型 · 2025', line: '2025 年持续推进的系列实验：从网页沙盒到 3D 场景，验证 LLM 驱动的对话能否撑起核心玩法。', tiles: ['AI', '叙', '事'], sub: '玩法研究', project: byNumber['04'] },
   { number: '05', id: 'museum', short: '虚拟讲解员', kicker: '具身虚拟人 · VLM × LLM', line: '为无锡鸿山博物馆虚拟展厅开发的 AI 讲解员，结合视觉感知与大语言模型，能识别展品、实时答疑并自主带路。', tiles: ['虚', '拟', '讲', '解', '员'], sub: '鸿山博物馆', project: museumProject },
@@ -39,7 +38,7 @@ const workById = Object.fromEntries(works.map(work => [work.id, work]));
 export const posters = [
   { id: 'cover', label: '封面', short: '封面', len: 1, tone: 'light' },
   { id: 'music-elf', label: '音律精灵', short: '音律精灵', number: '01', len: 2, tone: 'light' },
-  { id: 'sky-studio', label: '天空岛', short: '天空岛', number: '02', len: 1, tone: 'dark' },
+  { id: 'sky-studio', label: '记忆的回声', short: '记忆的回声', number: '02', len: 1, tone: 'dark' },
   { id: 'rhythm', label: '智械驯服专家', short: '智械驯服专家', number: '03', len: 1, tone: 'light' },
   { id: 'research', label: 'AI 叙事玩法研究', short: 'AI 叙事研究', number: '04', len: 1, tone: 'light' },
   { id: 'museum', label: '鸿山博物馆 · 虚拟讲解员', short: '虚拟讲解员', number: '05', len: 1, tone: 'light' },

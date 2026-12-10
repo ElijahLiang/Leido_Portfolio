@@ -4,6 +4,11 @@ import { at } from '../base.js';
 // Briefing data for each work, keyed by project number. Copy is taken from
 // the project pages; `thumb` is the small picture, `src` the briefing viewer.
 const shot = (game, name, caption) => ({ type: 'image', thumb: at(`/games/thumbs/${game}-${name}-s.webp`), src: at(`/games/thumbs/${game}-${name}-m.webp`), caption });
+// A demo film on Bilibili. The viewer shows its player, ready to play (StageCard's MediaItem);
+// `poster` holds its place while the sheet is still sliding up, and the strip shows `thumb`.
+// PLAYER's poster=1 has the player show the film's Bilibili cover until play, not its first frame.
+const PLAYER = 'https://player.bilibili.com/player.html?isOutside=true&p=1&autoplay=0&danmaku=0&high_quality=1&poster=1';
+const film = (bvid, game, name, caption) => ({ type: 'embed', thumb: at(`/games/thumbs/${game}-${name}-s.webp`), poster: at(`/games/thumbs/${game}-${name}-m.webp`), src: `${PLAYER}&bvid=${bvid}`, caption });
 
 export const stages = {
   '01': {
@@ -17,7 +22,7 @@ export const stages = {
       ['旋律实战', '四个槽位对应普攻、安眠曲、战技与大招。面对不同敌人需要切换应对，Boss 战中还需根据护盾碎裂的音色重组三段旋律破防。'],
     ],
     media: [
-      shot('music-elf', 'title', '标题画面'),
+      film('BV1YCCjzFEB6', 'music-elf', 'title', '第一章实机演示 · 21 分钟'),
       shot('music-elf', 'strum', '阿波罗神庙前的主角实机画面'),
       shot('music-elf', 'prologue', '序幕：入梦与睡神登场'),
       shot('music-elf', 'touch-warp', '梦境河岸拾得无声里拉'),
@@ -31,11 +36,12 @@ export const stages = {
       shot('music-elf', 'apollo-plays', '终幕：阿波罗奏响终章'),
       shot('music-elf', 'chapter-end', '第一章 · 梦中的里拉'),
     ],
+    links: [{ label: 'B 站观看演示', href: 'https://www.bilibili.com/video/BV1YCCjzFEB6/' }],
     minigame: 'lyre',
     play: '试弹里拉琴',
   },
   '02': {
-    english: 'SKY STUDIO',
+    english: 'ECHOES OF MEMORY',
     color: '#d6a2c4',
     hook: '毕业设计原型。外婆常唱的摇篮曲已经残缺，玩家化作一束光，在浮空岛间跳跃滑翔、收集乐句，并在「织歌机」中编排属于自己的版本。游戏里的风力完全由编出的音乐实时驱动，声部越丰满，风场越高，最终送你回到她的门廊。',
     info: [['类型', '音乐创作 × 叙事探索'], ['引擎', 'Unity 6 · URP'], ['完成度', '两章完整可玩 · 毕设原型'], ['核心机制', '音符力度与时长实时驱动风场物理']],
@@ -45,7 +51,7 @@ export const stages = {
       ['旋律绘路', '第二章加入钢琴卷帘创作，写出的音高曲线会直接生成空中的风琴丝带飞行路径。'],
     ],
     media: [
-      shot('sky-studio', 'ribbon-ride', '撑着外婆的伞，乘旋律丝带飞行'),
+      film('BV1bUCjzdEDa', 'sky-studio', 'ribbon-ride', '实机演示 · 3 分钟'),
       shot('sky-studio', 'arrival', '第一章 Lullaby Isles：浮空岛起点'),
       shot('sky-studio', 'song-and-breath', '声部越完整，中心岛的上升气流越高'),
       shot('sky-studio', 'song-loom', '织歌机：四个声部，每个声部一段 Loop'),
@@ -58,6 +64,7 @@ export const stages = {
       shot('sky-studio', 'to-pavilion', '乘着自己写的旋律丝带飞向月亭'),
       shot('sky-studio', 'dance', '月亭中的华尔兹'),
     ],
+    links: [{ label: 'B 站观看演示', href: 'https://www.bilibili.com/video/BV1bUCjzdEDa/' }],
     minigame: 'wind',
     play: '试玩乘风机制',
   },
@@ -72,8 +79,8 @@ export const stages = {
       ['格挡干扰', '在节奏间隙识别并格挡智械的反击与干扰。'],
     ],
     media: [
+      { type: 'embed', thumb: at('/video-covers/rhythm-game-cover.svg'), poster: at('/video-covers/rhythm-game-cover.svg'), src: `${PLAYER}&bvid=BV1p6jg6CEAp`, caption: '游戏 Demo 演示' },
       { type: 'image', thumb: at('/video-covers/rhythm-game-cover.svg'), src: at('/video-covers/rhythm-game-cover.svg'), caption: '智械驯服专家 · 音游 Demo' },
-      { type: 'embed', thumb: at('/video-covers/rhythm-game-cover.svg'), src: 'https://player.bilibili.com/player.html?isOutside=true&aid=116757796756807&bvid=BV1p6jg6CEAp&cid=39153698760&p=1&autoplay=0', caption: '游戏 Demo 演示 · 视频托管于 Bilibili' },
     ],
     links: [{ label: 'B 站观看演示', href: 'https://www.bilibili.com/video/BV1p6jg6CEAp/' }],
     minigame: 'tune',

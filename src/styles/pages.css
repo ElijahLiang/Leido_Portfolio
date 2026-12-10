@@ -35,7 +35,7 @@
   color-scheme: light;
 }
 
-/* 天空岛 — dusk-pink paper and lilac ink */
+/* 记忆的回声 — dusk-pink paper and lilac ink */
 :root[data-page="sky-studio"] { --paper: #f3e4e6; --card: #fcf6f6; --muted: #7b6578; --accent: #8a5f9e; --accent-2: #e8a96a; --work: #ee93bb; --work-shade: #47224f; --work-ink: #47224f; }
 /* 智械驯服专家 — lilac staff paper */
 :root[data-page="rhythm"] { --paper: #ece4f0; --card: #fbf7fb; --muted: #74627e; --accent: #8a63b8; --accent-2: #e8bb5e; --work: #4b2e92; --work-shade: #170c3d; }
@@ -173,6 +173,32 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   margin: 0 auto;
   width: 220px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 22'%3E%3Cpath d='M2 11H86M134 11H218' stroke='%233d2f2b' stroke-opacity='.5' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M110 2c7 7 7 11 0 18c-7-7-7-11 0-18z' fill='%238fb07e' stroke='%233d2f2b' stroke-width='1.5'/%3E%3Ccircle cx='94' cy='11' r='3.5' fill='%23cf6e52' stroke='%233d2f2b' stroke-width='1.2'/%3E%3Ccircle cx='126' cy='11' r='3.5' fill='%23e8bb5e' stroke='%233d2f2b' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A gameplay video in a cream mat: the game's own picture and a paper play button until someone
+   presses play; then Bilibili's player takes its place in the same frame (src/pages/demo-video.js). */
+.demo { margin: 56px 0 0; }
+.demo-frame { position: relative; aspect-ratio: 16 / 9; padding: 9px; background: var(--cream); border: 1.5px solid var(--ink); border-radius: 18px; box-shadow: 8px 10px 0 var(--shadow); }
+.demo-play, .demo-frame iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 10px; }
+.demo-frame iframe { background: #1a1210; }
+.demo-play { position: relative; padding: 0; overflow: hidden; font: inherit; color: var(--ink); background: var(--work-shade); cursor: pointer; }
+.demo-play img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--ease); }
+.demo-play:is(:hover, :focus-visible) img { scale: 1.02; }
+/* the play button sits low, where a title screen says "press start", so it hides no logo or island */
+.demo-mark { position: absolute; left: 50%; top: 74%; display: grid; place-items: center; width: clamp(72px, 9vw, 116px); aspect-ratio: 1; translate: -50% -50%; background: var(--accent-2); border: 2.5px solid var(--ink); border-radius: 50%; box-shadow: 5px 6px 0 var(--ink); transition: translate .2s var(--ease), box-shadow .2s var(--ease); }
+.demo-mark svg { width: 42%; margin-left: 9%; fill: var(--ink); }
+.demo-play:is(:hover, :focus-visible) .demo-mark { translate: calc(-50% - 2px) calc(-50% - 3px); box-shadow: 7px 9px 0 var(--ink); }
+.demo-play:active .demo-mark { translate: calc(-50% + 2px) calc(-50% + 3px); box-shadow: 2px 2px 0 var(--ink); }
+/* the label is the frames' caption pill */
+.demo-label { position: absolute; left: 17px; bottom: 15px; display: grid; padding: 6px 16px 8px; text-align: left; font: italic 14px/1.4 var(--serif); letter-spacing: 1.5px; color: var(--accent); background: var(--cream); border: 1.5px solid var(--ink); border-radius: 14px; }
+.demo-label b { font: 400 clamp(20px, 2.2vw, 28px)/1.2 var(--body); letter-spacing: 0; color: var(--ink); }
+.demo-note { margin-top: 18px; text-align: center; font-size: 14px; color: color-mix(in srgb, var(--muted) 70%, var(--text)); }
+.demo-note a { color: var(--accent); border-bottom: 1.5px dashed currentColor; }
+@media (max-width: 760px) {
+  .demo { margin-top: 36px; }
+  /* on a small frame the pill would meet the play button, so it moves to the top */
+  .demo-label { left: 10px; top: 9px; bottom: auto; padding: 3px 12px 5px; font-size: 12px; }
+  .demo-label b { font-size: 18px; }
 }
 
 .page-footer {

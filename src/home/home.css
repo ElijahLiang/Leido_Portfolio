@@ -585,14 +585,15 @@ html.ps-locked { overflow: hidden; }
 }
 
 /* ==========================================================================
-   02 · 天空岛
+   02 · 记忆的回声
    ========================================================================== */
 
 .pz-sky { background: var(--grain-strong) 0 0 / 240px 240px, linear-gradient(180deg, #f6b5d3, #ee93bb 46%, #e07fae); }
 .sky-sun { position: absolute; right: 18vw; top: -22vh; width: 62vh; height: 62vh; border-radius: 50%; background: #fbe3a6; border: 3px solid var(--ink); box-shadow: 14px 16px 0 #c46c9a; }
 /* the type is the shade colour here, so the paper's thickness is cut from cream */
-/* the title ends at least 22px above the pitch (top: 45vh), whatever the screen's shape */
-.sky-title { --size: min(21vw, 38vh, calc(45vh - max(7vh, 72px) - 22px)); --side: var(--cream); left: 2.8vw; top: max(7vh, 72px); z-index: 2; }
+/* five letters on one line across the sun, ending short of the lantern island (left: 68vw) */
+.pz-sky { --sky-t: min(12.6vw, 22vh); }
+.sky-title { --size: var(--sky-t); --side: var(--cream); left: 2.8vw; top: max(7vh, 72px); z-index: 2; }
 .sky-num { --size: min(52vh, 36vw); left: -1.5vw; bottom: -19vh; z-index: 1; color: var(--cream); }
 /* starts right of the pitch's row of buttons (about 440px wide), however narrow the screen */
 .sky-img { left: max(37vw, calc(4.5vw + min(35vw, 450px) + 10px)); top: 33vh; width: 56vw; height: 55vh; z-index: 3; --sx: 14px; --sy: 16px; }
@@ -600,11 +601,13 @@ html.ps-locked { overflow: hidden; }
 .sky-isle-1 { right: 4vw; top: 12vh; width: 150px; z-index: 0; --idle: ps-bob 7s ease-in-out infinite alternate; }
 .sky-isle-2 { left: 68vw; top: 15vh; width: 190px; z-index: 2; --idle: ps-bob 5s ease-in-out -2s infinite alternate; }
 .sky-isle-3 { right: 23vw; bottom: -6vh; width: 320px; z-index: 5; --idle: ps-bob 6s ease-in-out infinite alternate; }
-.sky-umbrella { --tilt: -14deg; --idle: ps-bob-tilt 2.8s ease-in-out infinite alternate; position: absolute; left: 40.5vw; top: 37vh; width: 96px; height: auto; z-index: 6; transform: rotate(var(--tilt)); animation: var(--idle); }
+/* hangs just right of the pitch (which ends by 39.5vw), however narrow the screen */
+.sky-umbrella { --tilt: -14deg; --idle: ps-bob-tilt 2.8s ease-in-out infinite alternate; position: absolute; left: 42vw; top: 37vh; width: 96px; height: auto; z-index: 6; transform: rotate(var(--tilt)); animation: var(--idle); }
 .sky-cloud { position: absolute; height: auto; animation: ps-drift 11s ease-in-out infinite alternate; }
 .sky-cloud-1 { left: 62vw; top: 9vh; width: 200px; z-index: 0; }
 .sky-cloud-2 { left: 88vw; top: 40vh; width: 170px; z-index: 6; animation-direction: alternate-reverse; }
-.sky-pitch { left: 4.5vw; top: 45vh; width: min(35vw, 500px); z-index: 7; }
+/* a little under the title, so the buttons stay clear of the big 02 */
+.sky-pitch { left: 4.5vw; top: calc(max(7vh, 72px) + var(--sky-t) + 8vh); width: min(35vw, 500px); z-index: 7; }
 .pz-sky .pz-kicker { color: var(--fg); }
 .pz-sky .pz-kicker span { background: var(--cream); }
 
@@ -852,7 +855,7 @@ html.ps-locked { overflow: hidden; }
 
   /* 02 */
   .sky-sun { right: -20vw; top: -10vh; width: 46vh; height: 46vh; }
-  .sky-title { --size: 30vw; left: 3vw; top: max(8vh, 66px); }
+  .sky-title { --size: min(18vw, 10vh); left: 3vw; top: max(10vh, 66px); }
   .sky-num { --size: 31vh; left: -3vw; bottom: auto; top: 25vh; }
   .sky-img { left: 27vw; top: 29vh; width: 71vw; height: 30vh; --sx: 8px; --sy: 10px; }
   .sky-isle-1, .sky-isle-2, .sky-cloud-1, .sky-cloud-2 { display: none; }

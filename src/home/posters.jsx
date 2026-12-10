@@ -90,7 +90,7 @@ function ElfPoster({ poster, load, near, lyreActive, cleared, onOpen, go, onWin 
   </div>;
 }
 
-// ---------- 02 · 天空岛 ----------
+// ---------- 02 · 记忆的回声 ----------
 
 function SkyPoster({ poster, load, near, onOpen }) {
   const { project, work } = poster;
@@ -98,10 +98,10 @@ function SkyPoster({ poster, load, near, onOpen }) {
     <span className="sky-sun" aria-hidden="true" />
     <Island className="sky-isle sky-isle-1 ly" rock="#c4a6e0" style={{ '--d': .7 }} />
     <Cloud className="sky-cloud sky-cloud-1 ly" style={{ '--d': .6 }} />
-    <h2 className="pz-title sky-title ly" style={{ '--d': .15, '--dx': -18 }}>天空岛</h2>
+    <h2 className="pz-title sky-title ly" style={{ '--d': .15, '--dx': -18 }}>记忆的回声</h2>
     <span className="pz-num sky-num ly" style={{ '--d': .4 }} aria-hidden="true">02</span>
     <Island className="sky-isle sky-isle-2 ly lift" rock="#9b7fc0" lantern style={{ '--d': .35, '--li': 1 }} />
-    <CutImage shape="cloud" src={images.sky} srcSet={thumbs(images.sky)} sizes={sizes('max(71vw, 54vh)', 'max(56vw, 98vh)')} alt="天空岛：撑着外婆的伞，乘旋律丝带飞行" className="sky-img ly" style={{ '--d': -.1 }} mat={C.cream} position="50% 45%" load={load} low={!near} />
+    <CutImage shape="cloud" src={images.sky} srcSet={thumbs(images.sky)} sizes={sizes('max(71vw, 54vh)', 'max(56vw, 98vh)')} alt="记忆的回声：撑着外婆的伞，乘旋律丝带飞行" className="sky-img ly" style={{ '--d': -.1 }} mat={C.cream} position="50% 45%" load={load} low={!near} />
     <Umbrella className="sky-umbrella ly lift" style={{ '--d': -.7, '--li': 0 }} />
     <Cloud className="sky-cloud sky-cloud-2 ly" style={{ '--d': -.5 }} />
     <Island className="sky-isle sky-isle-3 ly lift" rock="#7c5c86" style={{ '--d': -.9, '--li': 2 }} />
